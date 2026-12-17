@@ -16,7 +16,6 @@
       --wood-2: #1a0d04;
       --rim: #5a3418;
       --gold: #fbbf24;
-      --gold-dark: #b45309;
     }
 
     * {
@@ -59,11 +58,11 @@
 
     .table-oval {
       background: radial-gradient(ellipse at 50% 45%, #16804b 0%, #106038 58%, #094025 100%);
-      border: 10px solid var(--rim);
+      border: 9px solid var(--rim);
       box-shadow:
-        inset 0 0 42px rgba(0, 0, 0, 0.55),
+        inset 0 0 40px rgba(0, 0, 0, 0.55),
         inset 0 0 0 2px rgba(251, 191, 36, 0.25),
-        0 18px 48px rgba(0, 0, 0, 0.72);
+        0 14px 40px rgba(0, 0, 0, 0.72);
     }
 
     .btn-glossy {
@@ -71,13 +70,18 @@
       transition: transform 0.1s ease, filter 0.15s ease;
     }
 
-    .btn-glossy:hover {
+    .btn-glossy:hover:not(:disabled) {
       filter: brightness(1.06);
     }
 
-    .btn-glossy:active {
+    .btn-glossy:active:not(:disabled) {
       transform: translateY(2px);
       box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-glossy:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .card-wrap {
@@ -93,7 +97,7 @@
     }
 
     .card-wrap.selected {
-      transform: translateY(-20px) scale(1.06) !important;
+      transform: translateY(-20px) scale(1.07) !important;
       z-index: 60 !important;
       box-shadow: 0 0 0 3px #fbbf24, 0 14px 26px rgba(0, 0, 0, 0.65);
     }
@@ -117,12 +121,8 @@
     }
 
     @keyframes kupGlow {
-      0%, 100% {
-        box-shadow: 0 0 0 3px #fbbf24, 0 0 10px rgba(251, 191, 36, 0.65);
-      }
-      50% {
-        box-shadow: 0 0 0 4px #fde047, 0 0 22px rgba(251, 146, 60, 0.95);
-      }
+      0%, 100% { box-shadow: 0 0 0 3px #fbbf24, 0 0 10px rgba(251, 191, 36, 0.65); }
+      50% { box-shadow: 0 0 0 4px #fde047, 0 0 22px rgba(251, 146, 60, 0.95); }
     }
 
     .turn-pulse {
@@ -130,12 +130,8 @@
     }
 
     @keyframes pulseRing {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9);
-      }
-      50% {
-        box-shadow: 0 0 0 9px rgba(251, 191, 36, 0);
-      }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9); }
+      50% { box-shadow: 0 0 0 9px rgba(251, 191, 36, 0); }
     }
 
     .screen {
@@ -146,37 +142,43 @@
       display: flex;
     }
 
+    #screen-table.active {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 40;
+    }
+
     .modal-backdrop {
-      background: rgba(2, 12, 8, 0.76);
+      background: rgba(2, 12, 8, 0.78);
       backdrop-filter: blur(4px);
     }
 
-    .seat-pos-1 { top: 6%; left: 50%; transform: translateX(-50%); }
-    .seat-pos-2 { top: 18%; right: 2%; }
-    .seat-pos-3 { bottom: 20%; right: 2%; }
-    .seat-pos-4 { bottom: 20%; left: 2%; }
-    .seat-pos-5 { top: 18%; left: 2%; }
+    .seat-pos-1 { top: 4%; left: 50%; transform: translateX(-50%); }
+    .seat-pos-2 { top: 20%; right: 2%; }
+    .seat-pos-3 { bottom: 18%; right: 2%; }
+    .seat-pos-4 { bottom: 18%; left: 2%; }
+    .seat-pos-5 { top: 20%; left: 2%; }
 
     @media (max-width: 640px) {
-      .table-oval {
-        border-width: 6px;
-      }
-      .card-wrap {
-        margin-left: -18px;
-      }
+      .table-oval { border-width: 6px; }
+      .card-wrap { margin-left: -18px; }
     }
   </style>
 </head>
 <body class="casino-bg text-white select-none">
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden max-w-[92vw] px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl text-center"></div>
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[150] hidden max-w-[92vw] px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/80 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl text-center"></div>
 
   <!-- ===================================================== -->
   <!-- SCREEN 1: MAIN LOBBY                                  -->
   <!-- ===================================================== -->
   <section id="screen-lobby" class="screen active flex-col justify-between min-h-screen w-full casino-bg">
-    <!-- Top Lobby Header -->
     <header class="w-full px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <button data-action="open-profile" class="w-11 h-11 rounded-full bg-slate-800 border-2 border-amber-300 overflow-hidden shadow-lg cursor-pointer shrink-0" id="lobby-avatar-btn" title="Profile"></button>
@@ -212,7 +214,6 @@
       </div>
     </header>
 
-    <!-- Center Game Cards -->
     <main class="flex-1 flex flex-col items-center justify-center px-4 py-4">
       <div class="md:hidden text-center mb-4">
         <div class="font-title font-extrabold text-xl drop-shadow">
@@ -223,7 +224,6 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full max-w-3xl">
-        <!-- Catte (Active) -->
         <button data-action="open-stakes" class="group relative bg-gradient-to-b from-emerald-600/80 to-emerald-900/90 border-2 border-amber-300/80 rounded-3xl p-5 flex flex-col items-center justify-center shadow-2xl hover:scale-[1.03] transition cursor-pointer">
           <div class="absolute top-2.5 right-2.5 bg-amber-400 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">ONLINE / AI</div>
           <div id="lobby-art-catte" class="w-28 h-24 mb-2"></div>
@@ -231,7 +231,6 @@
           <div class="font-title text-xs tracking-widest text-emerald-100/80 font-bold">KA-TE (CATTE)</div>
         </button>
 
-        <!-- Tien Len (Soon) -->
         <button data-action="coming-soon" class="relative bg-gradient-to-b from-emerald-700/45 to-emerald-950/75 border border-emerald-300/30 rounded-3xl p-5 flex flex-col items-center justify-center opacity-75 cursor-pointer">
           <div class="absolute top-2.5 right-2.5 bg-slate-800 text-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-full">ឆាប់ៗ</div>
           <div id="lobby-art-tienlen" class="w-28 h-24 mb-2"></div>
@@ -239,7 +238,6 @@
           <div class="font-title text-xs tracking-widest text-emerald-100/60 font-bold">TIEN-LEN</div>
         </button>
 
-        <!-- Si Ku (Soon) -->
         <button data-action="coming-soon" class="relative bg-gradient-to-b from-emerald-700/45 to-emerald-950/75 border border-emerald-300/30 rounded-3xl p-5 flex flex-col items-center justify-center opacity-75 cursor-pointer">
           <div class="absolute top-2.5 right-2.5 bg-slate-800 text-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-full">ឆាប់ៗ</div>
           <div id="lobby-art-siku" class="w-28 h-24 mb-2"></div>
@@ -248,9 +246,11 @@
         </button>
       </div>
 
-      <!-- Action Pills -->
       <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-        <button data-action="open-wheel" class="bg-black/45 hover:bg-black/60 border border-amber-300/60 rounded-full px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow cursor-pointer">🎡 កង់វិល</button>
+        <button data-action="open-wheel" class="relative bg-black/45 hover:bg-black/60 border border-amber-300/60 rounded-full px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow cursor-pointer">
+          <span>🎡 កង់វិល</span>
+          <span id="lobby-wheel-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border-2 border-white animate-pulse"></span>
+        </button>
         <button data-action="play-offline" class="bg-sky-600/90 hover:bg-sky-500 border border-sky-200/70 rounded-full px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow cursor-pointer">🤖 លេងជាមួយ AI (Offline)</button>
         <label class="bg-black/45 border border-amber-400/50 rounded-full px-3.5 py-2 text-[11px] sm:text-xs font-bold text-amber-200 flex items-center gap-2 cursor-pointer">
           <input id="chk-test-kup" type="checkbox" class="accent-amber-400 w-3.5 h-3.5" />
@@ -260,7 +260,6 @@
       </div>
     </main>
 
-    <!-- Bottom Bar -->
     <footer class="w-full px-4 py-3 flex items-center justify-between text-xs bg-black/25 border-t border-white/10">
       <div class="flex items-center gap-2">
         <button data-action="open-rules" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 font-bold cursor-pointer">? ច្បាប់លេង</button>
@@ -309,110 +308,136 @@
   </section>
 
   <!-- ===================================================== -->
-  <!-- SCREEN 4: CATTE GAME TABLE                            -->
+  <!-- SCREEN 4: CATTE GAME TABLE (FIXED 100dvh VIEWPORT)    -->
   <!-- ===================================================== -->
-  <section id="screen-table" class="screen flex-col min-h-screen w-full wood-bg relative overflow-hidden">
-    <!-- Top Table Bar -->
-    <header class="w-full px-2 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 bg-black/45 border-b border-white/10 z-20">
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <div class="bg-black/60 border border-white/20 rounded-full px-2.5 py-1 text-[11px] font-bold flex items-center gap-1.5">
+  <section id="screen-table" class="screen wood-bg">
+    <!-- Top HUD -->
+    <header class="w-full shrink-0 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-1.5 bg-black/50 border-b border-white/10 z-20">
+      <div class="flex items-center gap-1.5">
+        <button data-action="leave-table" class="px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-[11px] font-bold cursor-pointer">← ចេញ</button>
+        <button data-action="copy-room-id" class="bg-black/60 hover:bg-black/80 border border-white/20 rounded-full px-2.5 py-1 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
           <span>ID:</span>
           <span id="tbl-room-id" class="text-amber-300 font-title">LOCAL</span>
-        </div>
-        <button data-action="copy-invite" class="px-2.5 py-1 rounded-full bg-amber-500/85 hover:bg-amber-400 text-amber-950 text-[11px] font-bold cursor-pointer">Invite</button>
-        <span id="tbl-mode-badge" class="bg-emerald-600/85 border border-emerald-300/60 rounded-full px-2.5 py-1 text-[10px] font-bold">OFFLINE AI</span>
+        </button>
+        <button data-action="copy-invite" class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-amber-950 text-[11px] font-bold cursor-pointer">Invite</button>
+        <span id="tbl-mode-badge" class="hidden md:inline-flex bg-emerald-600/85 border border-emerald-300/60 rounded-full px-2 py-0.5 text-[10px] font-bold">OFFLINE AI</span>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <div class="bg-black/65 border border-amber-400/60 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5">
+        <div class="bg-black/65 border border-amber-400/60 rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-bold flex items-center gap-1">
           <span id="tbl-round-text" class="text-amber-300">ជុំ 1/6</span>
           <span id="tbl-suit-icon" class="text-sm"></span>
         </div>
-        <span class="hidden sm:inline-flex bg-rose-700/80 border border-amber-300/60 text-amber-200 rounded-full px-2.5 py-1 text-[10px] font-extrabold">គប់ • ឡង 2×</span>
+        <span class="hidden sm:inline-flex bg-rose-700/80 border border-amber-300/60 text-amber-200 rounded-full px-2 py-0.5 text-[10px] font-extrabold">គប់ • ឡង 2×</span>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <div class="bg-amber-500/20 border border-amber-400/60 rounded-full px-2.5 py-1 text-[11px] font-bold text-amber-300">
+      <div class="flex items-center gap-1.5">
+        <div class="bg-amber-500/20 border border-amber-400/60 rounded-full px-2 py-0.5 text-[11px] font-bold text-amber-300">
           🪙 <span id="tbl-stake">100</span>
         </div>
-        <button data-action="sync-hand" class="px-2.5 py-1 rounded-full bg-sky-600/80 hover:bg-sky-500 text-[11px] font-bold cursor-pointer">↻ Sync</button>
-        <button data-action="leave-table" class="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-[11px] font-bold cursor-pointer">ចេញ</button>
+        <button data-action="open-chat" class="w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-xs flex items-center justify-center cursor-pointer" title="Chat">💬</button>
+        <button data-action="toggle-sound" class="btn-sound-toggle w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-xs flex items-center justify-center cursor-pointer" title="Sound">🔊</button>
+        <button data-action="open-rules" class="w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-xs flex items-center justify-center cursor-pointer" title="Rules">📋</button>
+        <button data-action="sync-hand" class="px-2 py-1 rounded-full bg-sky-600/85 hover:bg-sky-500 text-[10px] font-bold cursor-pointer">↻ Sync</button>
       </div>
     </header>
 
-    <!-- Left Floating Buttons -->
-    <div class="fixed left-2 sm:left-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-30">
-      <button data-action="open-chat" class="w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-base flex items-center justify-center shadow cursor-pointer" title="Chat">💬</button>
-      <button data-action="toggle-sound" class="btn-sound-toggle w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-base flex items-center justify-center shadow cursor-pointer" title="Sound">🔊</button>
-      <button data-action="open-rules" class="w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 border border-white/25 text-base flex items-center justify-center shadow cursor-pointer" title="Rules & Log">📋</button>
-    </div>
-
-    <!-- Main Oval Felt Area -->
-    <main class="flex-1 flex flex-col items-center justify-center px-2 sm:px-6 pt-2 pb-2">
-      <div class="relative w-full max-w-5xl h-[350px] sm:h-[420px] table-oval rounded-[160px] sm:rounded-[210px] flex items-center justify-center overflow-visible">
-        <!-- Crown Watermark -->
+    <!-- Oval Felt Table -->
+    <main class="flex-1 min-h-0 flex items-center justify-center px-2 sm:px-6 py-1.5">
+      <div class="relative w-full max-w-5xl h-full max-h-[430px] table-oval rounded-[140px] sm:rounded-[210px] flex items-center justify-center overflow-visible">
         <div class="pointer-events-none flex flex-col items-center opacity-15">
           <div id="table-watermark-crown" class="w-16 h-12 mb-1"></div>
           <div class="font-title font-extrabold tracking-widest text-sm sm:text-xl text-white">CARD KINGDOM KHMER</div>
         </div>
 
-        <!-- Opponents Container -->
         <div id="opponents-layer" class="absolute inset-0 pointer-events-none"></div>
 
-        <!-- Center Round Banner & Played Cards -->
         <div class="absolute inset-0 flex flex-col items-center justify-center z-10 px-6">
-          <div id="round-banner" class="hidden mb-2 px-3.5 py-1 rounded-full bg-black/75 border border-amber-300/70 text-amber-200 text-xs sm:text-sm font-extrabold text-center shadow-lg"></div>
+          <div id="round-banner" class="hidden mb-2 px-3 py-1 rounded-full bg-black/75 border border-amber-300/70 text-amber-200 text-[11px] sm:text-sm font-extrabold text-center shadow-lg"></div>
           <div id="trick-cards-row" class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap"></div>
         </div>
 
         <!-- Waiting Overlay -->
-        <div id="waiting-box" class="hidden absolute inset-0 bg-black/55 rounded-[150px] sm:rounded-[200px] flex flex-col items-center justify-center z-30 p-4 text-center">
-          <div class="text-lg font-extrabold text-amber-300 mb-2">បន្ទប់កំពុងរង់ចាំអ្នកលេង...</div>
+        <div id="waiting-box" class="hidden absolute inset-0 bg-black/60 rounded-[130px] sm:rounded-[200px] flex flex-col items-center justify-center z-30 p-4 text-center">
+          <div class="text-base sm:text-lg font-extrabold text-amber-300 mb-2">បន្ទប់កំពុងរង់ចាំអ្នកលេង...</div>
           <div id="host-controls" class="hidden flex flex-wrap items-center justify-center gap-2 mb-3">
             <button data-action="add-bot" class="px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-xs font-bold cursor-pointer">＋ បន្ថែម Bot AI</button>
-            <span class="px-3 py-1.5 rounded-full bg-rose-700/80 border border-amber-300/60 text-xs font-bold text-amber-200">R5: គប់ • R6: ឡង 2×</span>
+            <button data-action="remove-bot" class="px-3 py-1.5 rounded-full bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">− ដក Bot</button>
+            <span class="px-3 py-1 rounded-full bg-rose-700/80 border border-amber-300/60 text-xs font-bold text-amber-200">R5: គប់ • R6: ឡង 2×</span>
           </div>
           <button id="btn-start-match" data-action="host-start" class="hidden btn-glossy bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 font-extrabold px-8 py-2.5 rounded-full text-sm cursor-pointer">▶ ចាប់ផ្តើមលេង</button>
           <div id="guest-wait-msg" class="hidden text-xs text-slate-200">កំពុងរង់ចាំម្ចាស់បន្ទប់ (Host) ចាប់ផ្តើម...</div>
         </div>
 
         <!-- Winner / ឡង Overlay -->
-        <div id="winner-box" class="hidden absolute inset-0 bg-black/75 rounded-[150px] sm:rounded-[200px] flex flex-col items-center justify-center z-40 p-4 text-center">
-          <div id="win-title" class="text-xl sm:text-2xl font-extrabold text-amber-300 mb-1"></div>
-          <div id="win-reason" class="text-xs sm:text-sm text-emerald-100 mb-3"></div>
-          <div id="win-deltas" class="w-full max-w-xs space-y-1 text-xs mb-4"></div>
+        <div id="winner-box" class="hidden absolute inset-0 bg-black/80 rounded-[130px] sm:rounded-[200px] flex flex-col items-center justify-center z-40 p-4 text-center">
+          <div id="win-title" class="text-lg sm:text-2xl font-extrabold text-amber-300 mb-1"></div>
+          <div id="win-reason" class="text-xs sm:text-sm text-emerald-100 mb-2"></div>
+          <div id="win-deltas" class="w-full max-w-xs space-y-1 text-xs mb-3"></div>
           <div class="flex items-center gap-2">
             <button id="btn-play-again" data-action="play-again" class="btn-glossy bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-extrabold px-6 py-2 rounded-full text-xs sm:text-sm cursor-pointer">លេងក្តារថ្មី</button>
             <button data-action="leave-table" class="btn-glossy bg-rose-600 hover:bg-rose-500 text-white font-bold px-5 py-2 rounded-full text-xs sm:text-sm cursor-pointer">ចេញ</button>
           </div>
         </div>
       </div>
-
-      <!-- Self Status Strip & Hand -->
-      <div class="w-full max-w-4xl flex flex-col items-center mt-2">
-        <div class="flex items-center gap-2 mb-1">
-          <div id="self-avatar-mini" class="w-7 h-7 rounded-full border border-amber-300 overflow-hidden bg-slate-800"></div>
-          <span id="self-name-mini" class="text-xs font-bold">Me</span>
-          <span id="self-coins-mini" class="text-xs font-bold text-amber-300">5,200</span>
-          <span id="self-wins-mini" class="text-xs font-bold text-emerald-300"></span>
-          <span id="self-status-mini" class="text-[10px] font-bold"></span>
-        </div>
-
-        <div id="turn-status-pill" class="mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-black/60 border border-white/20 text-amber-200 min-h-[26px] flex items-center justify-center text-center"></div>
-
-        <div id="my-hand" class="flex items-end justify-center min-h-[96px] sm:min-h-[118px] px-2"></div>
-
-        <div id="action-bar" class="mt-2 min-h-[40px] flex flex-wrap items-center justify-center gap-2"></div>
-      </div>
     </main>
+
+    <!-- Bottom Player Hand Dock (Fixed min-height so cards never clip) -->
+    <footer class="w-full shrink-0 min-h-[168px] sm:min-h-[188px] flex flex-col items-center justify-end pb-2 pt-1 px-2 bg-gradient-to-t from-black/75 via-black/45 to-transparent">
+      <div class="flex items-center gap-2 mb-1">
+        <div id="self-avatar-mini" class="w-6 h-6 rounded-full border border-amber-300 overflow-hidden bg-slate-800"></div>
+        <span id="self-name-mini" class="text-xs font-bold">Me</span>
+        <span id="self-coins-mini" class="text-xs font-bold text-amber-300">5,200</span>
+        <span id="self-wins-mini" class="text-xs font-bold text-emerald-300"></span>
+        <span id="self-status-mini" class="text-[10px] font-bold"></span>
+      </div>
+
+      <div id="turn-status-pill" class="mb-1.5 text-[11px] sm:text-xs font-bold px-3.5 py-0.5 rounded-full bg-black/65 border border-white/20 text-amber-200 min-h-[24px] flex items-center justify-center text-center"></div>
+
+      <div id="my-hand" class="flex items-end justify-center min-h-[86px] sm:min-h-[108px] px-2 w-full"></div>
+
+      <div id="action-bar" class="mt-1.5 min-h-[36px] flex flex-wrap items-center justify-center gap-2"></div>
+    </footer>
   </section>
 
   <!-- ===================================================== -->
   <!-- MODALS                                                -->
   <!-- ===================================================== -->
 
+  <!-- Daily Spin Wheel Modal (SVG + Upright Center Button + Daily Lock) -->
+  <div id="modal-wheel" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-extrabold text-amber-300">🎡 កង់វិលសំណាង</h3>
+        <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="relative w-[270px] h-[270px] sm:w-[290px] sm:h-[290px] mx-auto my-2 flex items-center justify-center">
+        <!-- Stationary Top Pointer at 12 o'clock -->
+        <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg pointer-events-none">
+          <svg width="28" height="26" viewBox="0 0 28 26">
+            <polygon points="14,26 2,2 26,2" fill="#fbbf24" stroke="#78350f" stroke-width="2.2" />
+          </svg>
+        </div>
+
+        <!-- Rotating SVG Wheel -->
+        <div id="wheel-rotator" class="w-full h-full" style="transform: rotate(0deg); transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);">
+          <div id="wheel-svg-host" class="w-full h-full"></div>
+        </div>
+
+        <!-- Stationary Upright SPIN Center Button -->
+        <button id="btn-wheel-center" data-action="spin-wheel" class="btn-glossy absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-16 h-16 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-slate-900 text-slate-950 font-title font-extrabold text-sm shadow-2xl flex items-center justify-center cursor-pointer">SPIN</button>
+      </div>
+
+      <div id="wheel-result" class="text-xs sm:text-sm font-bold text-emerald-300 min-h-[20px] mt-1"></div>
+      <div id="wheel-countdown" class="text-xs font-bold text-amber-200 min-h-[18px] mb-2.5 font-mono"></div>
+
+      <button id="btn-wheel-bottom" data-action="spin-wheel" class="w-full btn-glossy bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 font-extrabold py-2.5 rounded-full text-sm cursor-pointer">បង្វិលឥឡូវ</button>
+    </div>
+  </div>
+
   <!-- Auth Modal -->
-  <div id="modal-auth" class="fixed inset-0 z-[90] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-auth" class="fixed inset-0 z-[100] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-md p-5 shadow-2xl max-h-[94vh] overflow-y-auto">
       <div class="text-center mb-3">
         <div class="font-title font-extrabold text-xl">
@@ -465,7 +490,7 @@
       </form>
 
       <div class="mt-2.5 flex items-center justify-between text-xs">
-        <button id="btn-auth-reset" data-action="reset-password" class="text-sky-300 hover:underline cursor-pointer">ភ្លេចពាក្យសម្ងាត់?</button>
+        <button data-action="reset-password" class="text-sky-300 hover:underline cursor-pointer">ភ្លេចពាក្យសម្ងាត់?</button>
         <button data-action="open-settings" class="text-slate-300 hover:text-amber-300 cursor-pointer">⚙️ Server Setup</button>
       </div>
 
@@ -476,31 +501,26 @@
   </div>
 
   <!-- Server Setup / Settings Modal -->
-  <div id="modal-settings" class="fixed inset-0 z-[100] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-settings" class="fixed inset-0 z-[110] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-lg p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300">⚙️ ការកំណត់ &amp; Server Setup</h3>
         <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
       </div>
-
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-amber-200 mb-1">Realtime Database URL (kwan-card-play)</label>
           <input id="settings-db-url" type="text" autocomplete="off" class="w-full rounded-xl bg-slate-800 border border-white/20 px-3 py-2 text-xs sm:text-sm text-white font-mono outline-none focus:border-amber-400" />
         </div>
-
         <div class="flex flex-wrap gap-2">
           <button data-action="preset-us" class="px-3 py-1.5 rounded-full bg-sky-700 hover:bg-sky-600 text-xs font-bold cursor-pointer">🇺🇸 US Default</button>
           <button data-action="preset-sg" class="px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-xs font-bold cursor-pointer">🇸🇬 Singapore (asia-southeast1)</button>
         </div>
-
         <div id="settings-conn-status" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 border border-white/10 text-slate-200">Ready</div>
-
         <div class="grid grid-cols-2 gap-2">
           <button data-action="test-connection" class="btn-glossy bg-sky-600 hover:bg-sky-500 rounded-full py-2 text-xs font-bold cursor-pointer">Test Connection</button>
           <button data-action="save-reconnect" class="btn-glossy bg-emerald-500 hover:bg-emerald-400 text-emerald-950 rounded-full py-2 text-xs font-extrabold cursor-pointer">Save &amp; Reconnect</button>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-white/10">
           <button data-action="copy-server-link" class="py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 text-xs font-bold cursor-pointer">🔗 Copy Link with Server URL</button>
           <button data-action="copy-rtdb-rules" class="py-2 rounded-full bg-violet-500/20 hover:bg-violet-500/30 border border-violet-300/60 text-violet-200 text-xs font-bold cursor-pointer">📋 Copy Updated RTDB Rules</button>
@@ -510,7 +530,7 @@
   </div>
 
   <!-- Create Room Modal -->
-  <div id="modal-create-room" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-create-room" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-sm p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-amber-300">＋ បង្កើតបន្ទប់ថ្មី</h3>
@@ -532,7 +552,9 @@
           <label class="block text-xs font-bold text-amber-200 mb-1">រយៈពេលលេង (Timer)</label>
           <select id="create-room-timer" class="w-full rounded-xl bg-slate-800 border border-white/20 px-3 py-2 text-sm text-white outline-none">
             <option value="15">15 វិនាទី</option>
+            <option value="20" selected>20 វិនាទី (Default)</option>
             <option value="30">30 វិនាទី</option>
+            <option value="60">60 វិនាទី</option>
           </select>
         </div>
         <div class="text-[11px] bg-rose-950/60 border border-amber-400/40 rounded-xl px-3 py-2 text-amber-200">
@@ -544,7 +566,7 @@
   </div>
 
   <!-- Join Room Modal -->
-  <div id="modal-join-room" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-join-room" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-sm p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-amber-300">🔑 ចូលបន្ទប់ (Join Room)</h3>
@@ -569,94 +591,77 @@
   </div>
 
   <!-- Rules & Log Modal -->
-  <div id="modal-rules" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-rules" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-lg p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-amber-300">📋 ច្បាប់បៀរកាតេ (Catte) &amp; កំណត់ត្រា</h3>
         <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
       </div>
       <div class="text-xs text-slate-200 space-y-2 mb-4 leading-relaxed">
-        <p>• <b>លំដាប់តម្លៃ៖</b> A &gt; K &gt; Q &gt; J &gt; 10 &gt; ... &gt; 2 (គិតទឹកដូចគ្នា ♣ ♦ ♥ ♠ ដោយមិនគិតទឹកណាធំជាងឡើយ)។</p>
-        <p>• <b>វគ្គទី ១ (ជុំ ១–៤ — យកតុង)៖</b> អ្នកលេងត្រូវស៊ីទឹកដូចគ្នាធំជាង (ផ្ងារ) ឬផ្កាប់បៀរ ១ សន្លឹក។ ត្រូវឈ្នះយ៉ាងហោច ១ ដៃ បើគ្មានសោះ = <b>ងាប់តុង (ផ្កាប់បៀរ)</b>។ បើឈ្នះទាំង ៤ ជុំ = <b>ឈ្នះតុងភ្លាមៗ</b>។</p>
-        <p>• <b>វគ្គទី ២ — ជុំទី ៥ (គប់ / Mandatory Beat)៖</b> អ្នកឈ្នះជុំ ៤ ចេញផ្ងារមុនគេ។ អ្នកនៅរស់បើមានទឹកដូចគ្នា និងធំជាង <b>ត្រូវតែគប់</b> (មិនអាចផ្កាប់លាក់ទុកបានទេ!) ហើយអ្នកដទៃអាច <b>គប់តគ្នា</b>។</p>
-        <p>• <b>វគ្គទី ២ — ជុំទី ៦ (ឡង / 2× Penalty)៖</b> អ្នកគប់ចុងក្រោយត្រូវបើកសន្លឹកទី ៦ មុនគេ។ បើអ្នកនៅរស់ផ្សេងទៀតដែលត្រូវបានគេគប់មានទឹកដូចគ្នា និងធំជាង → <b>ឡង! អ្នកគប់ចុងក្រោយសង ២ ដង (2× stake)</b>!</p>
-        <p>• <b>ឈ្នះពិសេស៖</b> ការ៉េ (៤ សន្លឹកដូចគ្នា), ទឹកដូចគ្នាទាំង ៦, តូចជាង ៦ ទាំងអស់ (គ្មានអាត់)។</p>
+        <p>• <b>លំដាប់តម្លៃ៖</b> A &gt; K &gt; Q &gt; J &gt; 10 &gt; ... &gt; 2 (គិតទឹកដូចគ្នា ♣ ♦ ♥ ♠)។</p>
+        <p>• <b>វគ្គទី ១ (ជុំ ១–៤ — យកតុង)៖</b> ស៊ីទឹកដូចគ្នាធំជាង ឬផ្កាប់បៀរ ១ សន្លឹក។ គ្មានឈ្នះសោះ = <b>ងាប់តុង</b>។ ឈ្នះទាំង ៤ ជុំ = <b>ឈ្នះតុងភ្លាមៗ</b>។</p>
+        <p>• <b>វគ្គទី ២ — ជុំទី ៥ (គប់ / Mandatory Beat)៖</b> អ្នកឈ្នះជុំ ៤ ចេញផ្ងារមុនគេ។ អ្នកនៅរស់បើមានទឹកដូចគ្នា និងធំជាង <b>ត្រូវតែគប់</b> ហើយអាចគប់តគ្នា។</p>
+        <p>• <b>វគ្គទី ២ — ជុំទី ៦ (ឡង / 2× Penalty)៖</b> អ្នកគប់ចុងក្រោយបើកសន្លឹកទី ៦ មុនគេ។ បើអ្នកផ្សេងដែលត្រូវបានគេគប់មានទឹកដូចគ្នា និងធំជាង → <b>ឡង! សង ២ ដង (2× stake)</b>!</p>
+        <p>• <b>ឈ្នះពិសេស៖</b> ការ៉េ, ទឹកដូចគ្នាទាំង ៦, តូចជាង ៦ ទាំងអស់ (គ្មានអាត់)។</p>
       </div>
       <div class="text-xs font-bold text-amber-300 mb-1">កំណត់ត្រាក្តារ (Live Log)</div>
       <div id="rules-log-list" class="max-h-36 overflow-y-auto bg-slate-950/70 rounded-xl p-2 text-xs text-slate-300 space-y-1"></div>
     </div>
   </div>
 
-  <!-- Daily Spin Wheel Modal -->
-  <div id="modal-wheel" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
-    <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-extrabold text-amber-300">🎡 កង់វិលសំណាង</h3>
-        <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="relative w-48 h-48 mx-auto my-3">
-        <div id="wheel-disc" class="w-48 h-48 rounded-full border-4 border-amber-300 flex items-center justify-center font-extrabold text-sm shadow-2xl transition-transform duration-[2200ms] ease-out" style="background: conic-gradient(#10b981 0 60deg, #f59e0b 60deg 120deg, #0ea5e9 120deg 180deg, #8b5cf6 180deg 240deg, #ef4444 240deg 300deg, #14b8a6 300deg 360deg);">
-          <div class="w-12 h-12 rounded-full bg-slate-900 border-2 border-amber-300 flex items-center justify-center text-amber-300 text-xs">SPIN</div>
-        </div>
-        <div class="absolute -top-2 left-1/2 -translate-x-1/2 text-amber-300 text-xl">▼</div>
-      </div>
-      <div id="wheel-result" class="text-xs font-bold text-emerald-300 mb-3 min-h-[18px]"></div>
-      <button data-action="spin-wheel" class="btn-glossy bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-8 py-2 rounded-full text-sm cursor-pointer">បង្វិលឥឡូវ</button>
-    </div>
-  </div>
-
-  <!-- Shop Modal -->
-  <div id="modal-shop" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <!-- Shop Modal (with Daily Ad Persistence) -->
+  <div id="modal-shop" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-md p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-amber-300">🪙 បញ្ចូលកាក់ (Top-Up)</h3>
         <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <button data-action="claim-ad-1k" class="p-3 rounded-2xl bg-emerald-900/60 hover:bg-emerald-800/70 border border-amber-400/60 text-left cursor-pointer">
-          <div class="text-xs font-bold text-amber-300">Daily Bonus</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="btn-ad-daily" data-action="claim-ad" data-kind="daily" class="p-3 rounded-2xl bg-emerald-900/60 hover:bg-emerald-800/70 border border-amber-400/60 text-left cursor-pointer">
+          <div class="text-xs font-bold text-amber-300">Daily Ad (<span id="ad-rem-daily">1</span>/1)</div>
           <div class="text-base font-extrabold">+1,000 កាក់</div>
         </button>
-        <button data-action="claim-ad-2k" class="p-3 rounded-2xl bg-sky-900/60 hover:bg-sky-800/70 border border-sky-400/60 text-left cursor-pointer">
-          <div class="text-xs font-bold text-sky-300">Premium Ad</div>
+        <button id="btn-ad-premium" data-action="claim-ad" data-kind="premium" class="p-3 rounded-2xl bg-sky-900/60 hover:bg-sky-800/70 border border-sky-400/60 text-left cursor-pointer">
+          <div class="text-xs font-bold text-sky-300">Premium Ad (<span id="ad-rem-premium">10</span>/10)</div>
           <div class="text-base font-extrabold">+2,000 កាក់</div>
         </button>
-        <button data-action="claim-gem-5k" class="col-span-2 p-3 rounded-2xl bg-violet-900/60 hover:bg-violet-800/70 border border-violet-300/60 text-center cursor-pointer">
-          <div class="text-xs font-bold text-violet-200">Free Gift</div>
-          <div class="text-base font-extrabold">+5,000 កាក់</div>
+        <button id="btn-ad-std" data-action="claim-ad" data-kind="std" class="sm:col-span-2 p-3 rounded-2xl bg-violet-900/60 hover:bg-violet-800/70 border border-violet-300/60 text-center cursor-pointer">
+          <div class="text-xs font-bold text-violet-200">Standard Ad (<span id="ad-rem-std">50</span>/50)</div>
+          <div class="text-base font-extrabold">+200 កាក់</div>
         </button>
       </div>
     </div>
   </div>
 
   <!-- Profile Modal -->
-  <div id="modal-profile" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-profile" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-xs p-5 shadow-2xl text-center">
       <div class="flex justify-end">
         <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
       </div>
       <div id="prof-avatar" class="w-20 h-20 mx-auto rounded-full border-4 border-amber-300 overflow-hidden mb-2"></div>
       <div id="prof-name" class="text-lg font-extrabold"></div>
-      <div id="prof-id" class="text-xs text-emerald-300 mb-3"></div>
-      <div id="prof-coins" class="text-sm font-bold text-amber-300 mb-4"></div>
+      <div id="prof-id" class="text-xs text-emerald-300 mb-2"></div>
+      <div id="prof-coins" class="text-sm font-bold text-amber-300 mb-3"></div>
+      <button data-action="copy-app-id" class="w-full mb-2 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/20 text-xs font-bold cursor-pointer">📋 Copy App ID</button>
       <button data-action="logout" class="w-full py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-xs font-bold cursor-pointer">ចាកចេញ (Logout)</button>
     </div>
   </div>
 
   <!-- Support Modal -->
-  <div id="modal-support" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <div id="modal-support" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-amber-300">❤️ ជួយគាំទ្រយើង</h3>
         <button data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">✕</button>
       </div>
-      <p class="text-xs text-slate-200 mb-4 leading-relaxed">សូមអរគុណសម្រាប់ការលេង <b>CARD KINGDOM KHMER — បៀរកាតេ (Catte)</b> ជាមួយមិត្តភក្តិ! ចែករំលែកតំណភ្ជាប់បន្ទប់ដើម្បីលេងជុំគ្នា។</p>
+      <p class="text-xs text-slate-200 mb-4 leading-relaxed">សូមអរគុណសម្រាប់ការលេង <b>CARD KINGDOM KHMER — បៀរកាតេ (Catte)</b> ជាមួយមិត្តភក្តិ!</p>
       <button data-action="close-modals" class="btn-glossy bg-amber-400 text-amber-950 font-extrabold px-6 py-2 rounded-full text-xs cursor-pointer">បិទ</button>
     </div>
   </div>
 
-  <!-- Chat / Emoji Drawer -->
-  <div id="modal-chat" class="fixed inset-0 z-[95] hidden modal-backdrop flex items-center justify-center p-3">
+  <!-- Chat Modal -->
+  <div id="modal-chat" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-3">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl w-full max-w-sm p-4 shadow-2xl">
       <div class="flex items-center justify-between mb-2">
         <h3 class="text-sm font-extrabold text-amber-300">💬 សារ &amp; Emoji</h3>
@@ -681,15 +686,14 @@
   <!-- APPLICATION SCRIPT (ESM MODULE)                       -->
   <!-- ===================================================== -->
   <script type="module">
-    // 1. EXACT FIREBASE CONFIGURATION (US DEFAULT, AUTO-CONNECT)
+    // 1. EXACT FIREBASE CONFIG (US DEFAULT AUTO-CONNECT)
     const US_RTDB_URL = "https://kwan-card-play-default-rtdb.firebaseio.com";
     const SG_RTDB_URL = "https://kwan-card-play-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const DEFAULT_RTDB_URL = US_RTDB_URL;
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyA2nhl38YLEMX0jzJMjwo1QBNFJfx6ZoMQ",
       authDomain: "kwan-card-play.firebaseapp.com",
-      databaseURL: DEFAULT_RTDB_URL,
+      databaseURL: US_RTDB_URL,
       projectId: "kwan-card-play",
       storageBucket: "kwan-card-play.firebasestorage.app",
       messagingSenderId: "1019684293731",
@@ -773,7 +777,19 @@
       }
     }, null, 2);
 
-    // 2. HELPERS & CONSTANTS
+    // 2. CONSTANTS & SERVER TIME HELPERS
+    const SPIN_PRIZES = [
+      { amount: 50, label: '+50', color: '#f59e0b' },
+      { amount: 100, label: '+100', color: '#10b981' },
+      { amount: 200, label: '+200', color: '#14b8a6' },
+      { amount: 500, label: '+500', color: '#0ea5e9' },
+      { amount: 1000, label: '+1,000', color: '#8b5cf6' },
+      { amount: 2000, label: '+2,000', color: '#ef4444' }
+    ];
+
+    const AD_LIMITS = { daily: 1, premium: 10, std: 50 };
+    const AD_REWARDS = { daily: 1000, premium: 2000, std: 200 };
+
     const SUITS = ['C', 'D', 'H', 'S'];
     const SUIT_META = {
       C: { sym: '♣', color: '#111827', name: 'ជួង' },
@@ -783,11 +799,11 @@
     };
     const RANK_CHAR = {
       2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
-      8: '8', 9: '9', 10: 'T', 11: 'J', 12: 'Q', 13: 'K', 14: 'A'
+      8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'A'
     };
     const CHAR_RANK = {
       '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7,
-      '8': 8, '9': 9, 'T': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14
+      '8': 8, '9': 9, 'T': 10, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14
     };
     const RANK_LABEL = {
       2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
@@ -796,20 +812,67 @@
     const STAKES = [100, 200, 500, 1000, 2000, 3000];
     const BOT_NAMES = ['sambo', 'mengleang', 'svicheka', 'sovan', 'bongreak'];
 
+    let serverTimeOffset = 0;
+    const serverNow = () => Date.now() + serverTimeOffset;
+
+    const getCambodiaDayKey = (ts = serverNow()) => {
+      const shifted = new Date(ts + 7 * 3600 * 1000);
+      const y = shifted.getUTCFullYear();
+      const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(shifted.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    const getCountdownToCambodiaMidnight = () => {
+      const now = serverNow();
+      const shifted = now + 7 * 3600 * 1000;
+      const nextMidShifted = (Math.floor(shifted / 86400000) + 1) * 86400000;
+      const diff = Math.max(0, nextMidShifted - shifted);
+      const hh = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const mm = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const ss = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    };
+
     const safeObj = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
     const toList = (v) => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
     const safeArr = (v) => toList(v);
-    const normalizeCards = (v) => toList(v).map(String).filter((c) => c.length >= 2);
     const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const fmtCoins = (n) => Number(n || 0).toLocaleString('en-US');
     const fmtStake = (n) => n >= 1000 ? (n / 1000) + 'K' : String(n);
 
+    // Bulletproof card normalizer (handles arrays, numeric-keyed RTDB objects, {suit,rank} objects)
+    const normalizeCards = (raw) => {
+      const arr = Array.isArray(raw)
+        ? raw
+        : (raw && typeof raw === 'object' ? Object.keys(raw).sort((a, b) => Number(a) - Number(b)).map((k) => raw[k]) : []);
+      const out = [];
+      for (const item of arr) {
+        if (!item) continue;
+        if (typeof item === 'object' && item.suit && item.rank) {
+          const r = String(item.rank).toUpperCase();
+          const s = String(item.suit).toUpperCase();
+          const rNorm = r === 'T' ? '10' : r;
+          if (SUIT_META[s] && CHAR_RANK[rNorm]) out.push(rNorm + s);
+        } else if (typeof item === 'string') {
+          const clean = item.trim().toUpperCase();
+          if (clean === 'HIDDEN' || clean.length < 2) continue;
+          const s = clean.slice(-1);
+          const rRaw = clean.slice(0, -1);
+          const rNorm = rRaw === 'T' ? '10' : rRaw;
+          if (SUIT_META[s] && CHAR_RANK[rNorm]) out.push(rNorm + s);
+        }
+      }
+      return out;
+    };
+
     const parseCard = (code) => {
       if (!code || code === 'HIDDEN' || code.length < 2) return null;
-      const suit = code.slice(-1);
-      const rank = CHAR_RANK[code.slice(0, -1)];
+      const clean = String(code).trim().toUpperCase();
+      const suit = clean.slice(-1);
+      const rank = CHAR_RANK[clean.slice(0, -1)];
       if (!SUIT_META[suit] || !rank) return null;
-      return { code, suit, rank };
+      return { code: `${RANK_CHAR[rank]}${suit}`, suit, rank };
     };
 
     const sortCards = (cards) => normalizeCards(cards).sort((a, b) => {
@@ -843,7 +906,7 @@
       return null;
     };
 
-    // Pure-JS SHA-256 fallback (RFC 6234) so room passwords work on http:// & iframes
+    // Pure-JS SHA-256 fallback (RFC 6234)
     function sha256Pure(ascii) {
       function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
       const pow = Math.pow;
@@ -918,7 +981,7 @@
       return sha256Pure(unescape(encodeURIComponent(text)));
     }
 
-    // 3. INLINE SVG ASSETS (NO EXTERNAL IMAGES)
+    // 3. INLINE SVG ASSETS
     const coinSVG = () => `
       <svg viewBox="0 0 24 24" class="w-full h-full">
         <circle cx="12" cy="12" r="10.5" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
@@ -1001,6 +1064,45 @@
         <g transform="translate(52 14) rotate(12 22 32)">${cardSVG(cards[1]).replace('<svg ', '<svg width="44" height="64" ')}</g>
       </svg>`;
 
+    // Crisp Inline SVG Spin Wheel (6 wedges, radial labels, gold rim, 12 pearls)
+    function buildSpinWheelSVG() {
+      const cx = 160;
+      const cy = 160;
+      const rOuter = 152;
+      const rSlice = 140;
+      let slicesSvg = '';
+      for (let i = 0; i < 6; i++) {
+        const a0 = (-90 + i * 60) * Math.PI / 180;
+        const a1 = (-90 + (i + 1) * 60) * Math.PI / 180;
+        const x1 = cx + rSlice * Math.cos(a0);
+        const y1 = cy + rSlice * Math.sin(a0);
+        const x2 = cx + rSlice * Math.cos(a1);
+        const y2 = cy + rSlice * Math.sin(a1);
+        const p = SPIN_PRIZES[i];
+        const midDeg = i * 60 + 30;
+        slicesSvg += `
+          <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rSlice} ${rSlice} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${p.color}" stroke="#ffffff" stroke-width="2.5"/>
+          <g transform="rotate(${midDeg} ${cx} ${cy})">
+            <circle cx="${cx}" cy="44" r="7" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/>
+            <text x="${cx}" y="47.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#78350f">$</text>
+            <text x="${cx}" y="82" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff" stroke="#0f172a" stroke-width="3" paint-order="stroke">${p.label}</text>
+          </g>`;
+      }
+      let pearlsSvg = '';
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 30) * Math.PI / 180;
+        const px = cx + 146 * Math.cos(a);
+        const py = cy + 146 * Math.sin(a);
+        pearlsSvg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${i % 2 === 0 ? '#fef9c3' : '#fbbf24'}" stroke="#78350f" stroke-width="1"/>`;
+      }
+      return `
+        <svg viewBox="0 0 320 320" class="w-full h-full drop-shadow-2xl">
+          <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#b45309" stroke="#fde047" stroke-width="4"/>
+          ${slicesSvg}
+          ${pearlsSvg}
+        </svg>`;
+    }
+
     // 4. WEB AUDIO SFX
     let audioCtx = null;
     let soundOn = true;
@@ -1026,29 +1128,23 @@
     const SFX = {
       click: () => tone(600, 0.04, 'sine', 0.05),
       deal: () => tone(340, 0.07, 'triangle', 0.07),
-      beat: () => {
-        tone(520, 0.08, 'triangle', 0.11);
-        setTimeout(() => tone(780, 0.1, 'triangle', 0.1), 60);
-      },
-      kup: () => {
-        tone(280, 0.09, 'sawtooth', 0.12);
-        setTimeout(() => tone(620, 0.12, 'triangle', 0.13), 55);
-        setTimeout(() => tone(920, 0.15, 'triangle', 0.12), 110);
-      },
+      beat: () => { tone(520, 0.08, 'triangle', 0.11); setTimeout(() => tone(780, 0.1, 'triangle', 0.1), 60); },
+      kup: () => { tone(280, 0.09, 'sawtooth', 0.12); setTimeout(() => tone(620, 0.12, 'triangle', 0.13), 55); setTimeout(() => tone(920, 0.15, 'triangle', 0.12), 110); },
       fold: () => tone(160, 0.08, 'sine', 0.09),
       win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.1), i * 80)),
-      long: () => {
-        tone(180, 0.25, 'sawtooth', 0.14);
-        setTimeout(() => tone(120, 0.35, 'sawtooth', 0.15), 110);
-        setTimeout(() => tone(523, 0.25, 'triangle', 0.12), 260);
-      },
-      err: () => tone(140, 0.14, 'sawtooth', 0.08)
+      long: () => { tone(180, 0.25, 'sawtooth', 0.14); setTimeout(() => tone(120, 0.35, 'sawtooth', 0.15), 110); setTimeout(() => tone(523, 0.25, 'triangle', 0.12), 260); },
+      err: () => tone(140, 0.14, 'sawtooth', 0.08),
+      tick: () => tone(720, 0.03, 'square', 0.04)
     };
 
     // 5. GLOBAL STATE
     let fb = null;
     let currentUser = null;
-    let profile = { name: 'Guest', appId: 'guest', coins: 5200, gems: 0, avatar: 0, lastSettledDealId: '' };
+    let profile = {
+      name: 'Guest', appId: 'guest', coins: 5200, gems: 0, avatar: 0,
+      lastSettledDealId: '', lastSpinDay: '', lastSpinAt: 0, lastSpinPrize: 0,
+      adState: { day: '', daily: 0, premium: 0, std: 0 }
+    };
     let authMode = 'login';
     let authType = 'appid';
     let selectedAvatar = 0;
@@ -1061,22 +1157,34 @@
     let roomListData = {};
     let myHand = [];
     let selectedCard = null;
+    let handSyncError = '';
     let hostBotHands = {};
     let roomUnsub = null;
     let handUnsub = null;
     let roomListUnsub = null;
     let turnTimerInt = null;
+    let handRecoveryInt = null;
     let roundAdvanceTimer = null;
     let lastTransitionKey = '';
-    let wheelAngle = 0;
     let localLogs = [];
+
+    // Anti-auto-drop guardrails
+    let isSubmittingPlay = false;
+    let lastSubmittedTurnKey = '';
+    let turnExpirySince = 0;
+    let lastAckedDealId = '';
+
+    // Spin wheel state
+    let wheelRotation = 0;
+    let isSpinning = false;
+    let wheelTickInt = null;
 
     const toast = (msg) => {
       const el = document.getElementById('toast-box');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 3000);
     };
 
     const showScreen = (name) => {
@@ -1093,10 +1201,12 @@
       closeAllModals();
       const el = document.getElementById(id);
       if (el) el.classList.remove('hidden');
+      if (id === 'modal-wheel') updateSpinWheelUI();
+      if (id === 'modal-shop') updateShopUI();
     };
 
     const addLog = (msg) => {
-      localLogs.unshift({ ts: Date.now(), msg });
+      localLogs.unshift({ ts: serverNow(), msg });
       if (localLogs.length > 40) localLogs.pop();
     };
 
@@ -1116,7 +1226,131 @@
       }
     };
 
-    // 6. FIREBASE INIT (US DEFAULT, DYNAMIC ESM IMPORT)
+    // 6. SPIN WHEEL (DAILY 1-SPIN LOCK + UTC+7 COUNTDOWN)
+    const getSpinStorageKey = () => `ckk_spin_day_${currentUser?.uid || 'guest'}`;
+    const getHasSpunToday = () => {
+      const today = getCambodiaDayKey();
+      const localDay = localStorage.getItem(getSpinStorageKey()) || '';
+      return profile.lastSpinDay === today || localDay === today;
+    };
+
+    function updateSpinWheelUI() {
+      const spun = getHasSpunToday();
+      const centerBtn = document.getElementById('btn-wheel-center');
+      const bottomBtn = document.getElementById('btn-wheel-bottom');
+      const resEl = document.getElementById('wheel-result');
+      const cdEl = document.getElementById('wheel-countdown');
+      const lobbyDot = document.getElementById('lobby-wheel-dot');
+
+      if (lobbyDot) lobbyDot.classList.toggle('hidden', spun);
+      if (centerBtn) centerBtn.disabled = spun || isSpinning;
+      if (bottomBtn) {
+        bottomBtn.disabled = spun || isSpinning;
+        bottomBtn.textContent = isSpinning
+          ? 'កំពុងបង្វិល...'
+          : spun ? 'បានបង្វិលរួចថ្ងៃនេះ' : 'បង្វិលឥឡូវ';
+      }
+      if (spun && !isSpinning) {
+        if (profile.lastSpinPrize > 0) {
+          resEl.textContent = `🎉 ឈ្នះថ្ងៃនេះ: +${fmtCoins(profile.lastSpinPrize)} កាក់!`;
+        }
+        cdEl.textContent = `⏳ បង្វិលម្តងទៀតក្នុង៖ ${getCountdownToCambodiaMidnight()}`;
+      } else if (!isSpinning) {
+        resEl.textContent = 'បង្វិលហ្វ្រី ១ ដងក្នុង ១ ថ្ងៃ!';
+        cdEl.textContent = '';
+      }
+    }
+
+    async function triggerSpin() {
+      if (isSpinning) return;
+      const today = getCambodiaDayKey();
+      if (getHasSpunToday()) {
+        updateSpinWheelUI();
+        return toast('អ្នកបានបង្វិលរួចហើយថ្ងៃនេះ!');
+      }
+
+      if (fb && currentUser) {
+        try {
+          const snap = await fb.get(fb.ref(fb.db, `users/${currentUser.uid}/lastSpinDay`));
+          if (snap.exists() && snap.val() === today) {
+            profile.lastSpinDay = today;
+            localStorage.setItem(getSpinStorageKey(), today);
+            updateSpinWheelUI();
+            return toast('អ្នកបានបង្វិលរួចហើយថ្ងៃនេះ!');
+          }
+        } catch (_e) {
+          // continue with local lock
+        }
+      }
+
+      isSpinning = true;
+      localStorage.setItem(getSpinStorageKey(), today);
+      profile.lastSpinDay = today;
+      profile.lastSpinAt = serverNow();
+      updateSpinWheelUI();
+
+      const winIdx = Math.floor(Math.random() * SPIN_PRIZES.length);
+      const prize = SPIN_PRIZES[winIdx];
+      const targetMod = (360 - (winIdx * 60 + 30)) % 360;
+      const currentMod = ((wheelRotation % 360) + 360) % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+      const jitter = Math.floor(Math.random() * 17) - 8;
+      wheelRotation += 360 * 5 + delta + jitter;
+
+      const rotator = document.getElementById('wheel-rotator');
+      rotator.style.transform = `rotate(${wheelRotation}deg)`;
+
+      let ticks = 0;
+      clearInterval(wheelTickInt);
+      wheelTickInt = setInterval(() => {
+        if (ticks++ < 14) SFX.tick();
+      }, 240);
+
+      setTimeout(async () => {
+        clearInterval(wheelTickInt);
+        isSpinning = false;
+        profile.lastSpinPrize = prize.amount;
+        await saveCoins(prize.amount, 0, {
+          lastSpinDay: today,
+          lastSpinAt: profile.lastSpinAt,
+          lastSpinPrize: prize.amount
+        });
+        SFX.win();
+        updateSpinWheelUI();
+        toast(`🎉 ឈ្នះ +${fmtCoins(prize.amount)} កាក់!`);
+      }, 4250);
+    }
+
+    // Shop daily ad persistence
+    function ensureAdStateToday() {
+      const today = getCambodiaDayKey();
+      const st = safeObj(profile.adState);
+      if (st.day !== today) {
+        profile.adState = { day: today, daily: 0, premium: 0, std: 0 };
+      }
+      return profile.adState;
+    }
+
+    function updateShopUI() {
+      const st = ensureAdStateToday();
+      document.getElementById('ad-rem-daily').textContent = String(Math.max(0, AD_LIMITS.daily - (st.daily || 0)));
+      document.getElementById('ad-rem-premium').textContent = String(Math.max(0, AD_LIMITS.premium - (st.premium || 0)));
+      document.getElementById('ad-rem-std').textContent = String(Math.max(0, AD_LIMITS.std - (st.std || 0)));
+    }
+
+    async function claimAdReward(kind) {
+      const st = ensureAdStateToday();
+      const used = Number(st[kind] || 0);
+      if (used >= AD_LIMITS[kind]) return toast('អស់ចំនួនមើលពាណិជ្ជកម្មថ្ងៃនេះហើយ!');
+      st[kind] = used + 1;
+      const amt = AD_REWARDS[kind] || 200;
+      await saveCoins(amt, 0, { adState: st });
+      SFX.win();
+      updateShopUI();
+      toast(`+${fmtCoins(amt)} កាក់!`);
+    }
+
+    // 7. FIREBASE INIT (US DEFAULT, SERVER TIME OFFSET)
     const getConfiguredDbUrl = () => {
       const params = new URLSearchParams(window.location.search);
       return (params.get('db') || localStorage.getItem('ckk_rtdb_url_v2') || US_RTDB_URL).trim().replace(/\/+$/, '');
@@ -1148,10 +1382,11 @@
         const auth = authMod.getAuth(app);
         const db = dbMod.getDatabase(app, dbUrl);
 
-        fb = {
-          app, auth, db, dbUrl,
-          ...authMod, ...dbMod
-        };
+        fb = { app, auth, db, dbUrl, ...authMod, ...dbMod };
+
+        fb.onValue(fb.ref(fb.db, '.info/serverTimeOffset'), (snap) => {
+          serverTimeOffset = Number(snap.val() || 0);
+        });
 
         fb.onValue(fb.ref(fb.db, '.info/connected'), (snap) => {
           const connected = Boolean(snap.val());
@@ -1168,10 +1403,11 @@
           } else {
             document.getElementById('btn-lobby-auth').textContent = 'Login';
             updateProfileUI();
+            updateSpinWheelUI();
           }
         });
       } catch (err) {
-        setConnUI(false, 'Firebase Offline (AI Mode Ready)');
+        setConnUI(false, 'Firebase Offline (AI Ready)');
         console.warn('Firebase init error:', err);
       }
     }
@@ -1181,25 +1417,29 @@
         const snap = await fb.get(fb.ref(fb.db, `users/${uid}`));
         if (snap.exists()) {
           profile = { ...profile, ...safeObj(snap.val()) };
+          if (profile.lastSpinDay) localStorage.setItem(getSpinStorageKey(), profile.lastSpinDay);
         }
       } catch (_e) {
         // fallback defaults
       }
       updateProfileUI();
+      updateSpinWheelUI();
     }
 
-    async function saveCoins(deltaCoins = 0, deltaGems = 0) {
+    async function saveCoins(deltaCoins = 0, deltaGems = 0, extra = {}) {
       profile.coins = Math.max(0, Number(profile.coins || 0) + Number(deltaCoins || 0));
       profile.gems = Math.max(0, Number(profile.gems || 0) + Number(deltaGems || 0));
+      Object.assign(profile, extra);
       updateProfileUI();
       if (fb && currentUser) {
         try {
           await fb.update(fb.ref(fb.db, `users/${currentUser.uid}`), {
             coins: profile.coins,
-            gems: profile.gems
+            gems: profile.gems,
+            ...extra
           });
         } catch (_e) {
-          // ignore non-fatal
+          // non-fatal
         }
       }
     }
@@ -1216,7 +1456,7 @@
       document.getElementById('prof-coins').textContent = `🪙 ${fmtCoins(profile.coins)} កាក់`;
     }
 
-    // 7. AUTHENTICATION
+    // 8. AUTHENTICATION
     const toAuthEmail = (idOrEmail) => {
       const s = String(idOrEmail || '').trim().toLowerCase();
       if (s.includes('@')) return s;
@@ -1232,7 +1472,7 @@
 
     const friendlyAuthError = (err) => {
       const code = err?.code || '';
-      if (code === 'auth/configuration-not-found') return 'សូមបើក Email/Password Sign-In ក្នុង Firebase Console → Authentication ជាមុនសិន!';
+      if (code === 'auth/configuration-not-found') return 'សូមបើក Email/Password Sign-In ក្នុង Firebase Console → Authentication!';
       if (code === 'auth/email-already-in-use') return 'App ID ឬ Email នេះត្រូវបានប្រើរួចហើយ!';
       if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'App ID/Email ឬ ពាក្យសម្ងាត់មិនត្រឹមត្រូវ!';
       return err?.message || 'Error';
@@ -1254,7 +1494,7 @@
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      if (!fb) return showAuthError('Firebase not ready. Check Server Setup.');
+      if (!fb) return showAuthError('Firebase not ready.');
       const idVal = document.getElementById('auth-id-input').value.trim();
       const pwVal = document.getElementById('auth-pw-input').value;
       if (!idVal || pwVal.length < 6) return showAuthError('សូមបញ្ចូល App ID/Email និងពាក្យសម្ងាត់យ៉ាងហោច 6 តួ!');
@@ -1271,19 +1511,13 @@
           const cleanId = rawAppId.toLowerCase().replace(/[^a-z0-9._-]/g, '') || `u${Date.now().toString().slice(-4)}`;
           const dName = document.getElementById('auth-name-input').value.trim() || cleanId;
           const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, pwVal);
-          try {
-            await fb.set(fb.ref(fb.db, `appIds/${cleanId}`), cred.user.uid);
-          } catch (_e) {
-            // ignore if already claimed
-          }
-          await fb.set(fb.ref(fb.db, `users/${cred.user.uid}`), {
-            appId: cleanId,
-            name: dName,
-            coins: 5200,
-            gems: 0,
-            avatar: selectedAvatar
-          });
-          profile = { appId: cleanId, name: dName, coins: 5200, gems: 0, avatar: selectedAvatar, lastSettledDealId: '' };
+          try { await fb.set(fb.ref(fb.db, `appIds/${cleanId}`), cred.user.uid); } catch (_e) {}
+          const initProf = {
+            appId: cleanId, name: dName, coins: 5200, gems: 0, avatar: selectedAvatar,
+            lastSpinDay: '', lastSpinAt: 0, lastSpinPrize: 0
+          };
+          await fb.set(fb.ref(fb.db, `users/${cred.user.uid}`), initProf);
+          profile = { ...profile, ...initProf, lastSettledDealId: '' };
           updateProfileUI();
           closeAllModals();
           toast('បង្កើតគណនីជោគជ័យ! +5,200 កាក់');
@@ -1294,10 +1528,9 @@
       }
     }
 
-    // 8. STAKES & ROOM BROWSER
+    // 9. STAKES & ROOM BROWSER
     function renderStakes() {
-      const grid = document.getElementById('stakes-grid');
-      grid.innerHTML = STAKES.map((s) => {
+      document.getElementById('stakes-grid').innerHTML = STAKES.map((s) => {
         const cnt = Object.values(safeObj(roomListData)).filter((r) => Number(r.stake) === s).length;
         return `
           <button data-action="pick-stake" data-stake="${s}" class="relative bg-slate-900/75 hover:bg-slate-800/90 border-2 border-amber-400/80 rounded-2xl p-5 flex flex-col items-center shadow-xl hover:scale-[1.03] transition cursor-pointer">
@@ -1331,13 +1564,13 @@
         return;
       }
       listEl.innerHTML = entries.map(([id, r]) => `
-        <button data-action="click-room" data-room="${escHtml(id)}" data-locked="${r.locked ? '1' : '0'}" class="bg-[#3d2312]/95 hover:bg-[#4e2d17] border border-amber-400/50 rounded-2xl p-4 text-left shadow-xl transition cursor-pointer">
+        <button data-action="click-room" data-room="${escHtml(id)}" class="bg-[#3d2312]/95 hover:bg-[#4e2d17] border border-amber-400/50 rounded-2xl p-4 text-left shadow-xl transition cursor-pointer">
           <div class="flex items-center justify-between mb-2">
             <div class="font-bold text-amber-300 font-title">បន្ទប់: ${escHtml(id)}</div>
             <div class="text-xs font-bold">${r.locked ? '🔒' : '🟢'}</div>
           </div>
           <div class="flex items-center gap-2 text-xs text-slate-200 mb-2">
-            <span class="bg-black/45 px-2 py-0.5 rounded-full">⏱ ${Number(r.timer || 15)}s</span>
+            <span class="bg-black/45 px-2 py-0.5 rounded-full">⏱ ${Number(r.timer || 20)}s</span>
             <span class="bg-black/45 px-2 py-0.5 rounded-full">👥 ${Number(r.players || 1)}/6</span>
           </div>
           <div class="text-[11px] text-emerald-300 font-bold">ចុចដើម្បីចូលលេង →</div>
@@ -1355,24 +1588,30 @@
       }
     }
 
-    // 9. ONLINE MULTIPLAYER ROOM CREATE / JOIN / SYNC
+    // 10. ONLINE MULTIPLAYER (BULLETPROOF HAND SYNC + ANTI-AUTO-DROP)
     function cleanupRoom() {
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
       if (handUnsub) { handUnsub(); handUnsub = null; }
       clearInterval(turnTimerInt);
+      clearInterval(handRecoveryInt);
       clearTimeout(roundAdvanceTimer);
       roomData = null;
       myHand = [];
       selectedCard = null;
+      handSyncError = '';
       hostBotHands = {};
       activeRoomId = null;
       lastTransitionKey = '';
+      isSubmittingPlay = false;
+      lastSubmittedTurnKey = '';
+      turnExpirySince = 0;
+      lastAckedDealId = '';
     }
 
     async function createOnlineRoom() {
       if (!fb || !currentUser) return openModal('modal-auth');
       const pw = document.getElementById('create-room-pw').value || '';
-      const timer = Number(document.getElementById('create-room-timer').value) || 15;
+      const timer = Number(document.getElementById('create-room-timer').value) || 20;
       const roomId = String(Math.floor(100000 + Math.random() * 900000));
       const pwHash = await hashRoomPassword(roomId, pw);
       const uid = currentUser.uid;
@@ -1383,18 +1622,18 @@
         });
         await fb.set(fb.ref(fb.db, `rooms/${roomId}/hostUid`), uid);
         await fb.set(fb.ref(fb.db, `rooms/${roomId}/meta`), {
-          stake: currentStake, timer, phase: 'waiting', dealId: '', handId: '', round: 0,
-          turnOrder: [], turnUid: '', leadSuit: null, highestRank: 0, highestUid: null, highestCard: null,
-          r5LeadUid: '', r5LeadSuit: null, r5HighUid: null, r5HighCard: null, r5LastKopUid: null,
-          r5KupChain: [], r5FaceUpUids: [], r5Victims: [], r6LeadUid: '',
-          turnDeadline: 0, roundPauseUntil: 0, lastRoundBanner: null,
-          winnerUid: '', winType: '', lastResult: null, createdAt: Date.now()
+          stake: currentStake, timer, turnDuration: timer, phase: 'waiting', dealId: '', handId: '',
+          round: 0, turnOrder: [], turnUid: '', turnSeq: 0, leadSuit: null, highestRank: 0,
+          highestUid: null, highestCard: null, r5LeadUid: '', r5LeadSuit: null, r5HighUid: null,
+          r5HighCard: null, r5LastKopUid: null, r5KupChain: [], r5Victims: [], r6LeadUid: '',
+          turnDeadline: 0, roundPauseUntil: 0, lastRoundBanner: null, dealStartedAt: 0,
+          winnerUid: '', winType: '', lastResult: null, createdAt: serverNow()
         });
         await fb.set(fb.ref(fb.db, `roomAccess/${roomId}/${uid}`), { pwHash, ok: true });
         const seatRef = fb.ref(fb.db, `rooms/${roomId}/seats/${uid}`);
         await fb.set(seatRef, {
-          uid, seat: 0, name: profile.name, avatar: profile.avatar || 0,
-          coins: profile.coins, isBot: false, status: 'active', wins: 0, cardsLeft: 0, wonCards: []
+          uid, seat: 0, name: profile.name, avatar: profile.avatar || 0, coins: profile.coins,
+          isBot: false, status: 'active', wins: 0, cardCount: 0, handAck: '', wonCards: []
         });
         fb.onDisconnect(seatRef).update({ status: 'offline' });
         activeRoomPw = pw;
@@ -1402,7 +1641,7 @@
         enterOnlineRoom(roomId);
       } catch (err) {
         SFX.err();
-        toast(`Create failed: ${err.message}`);
+        toast(`Create failed: ${err.code || err.message}`);
       }
     }
 
@@ -1440,14 +1679,10 @@
           ? { ...existing, status: 'active', name: profile.name, coins: profile.coins }
           : {
               uid: currentUser.uid, seat: count, name: profile.name, avatar: profile.avatar || 0,
-              coins: profile.coins, isBot: false, status: 'active', wins: 0, cardsLeft: 0, wonCards: []
+              coins: profile.coins, isBot: false, status: 'active', wins: 0, cardCount: 0, handAck: '', wonCards: []
             });
         fb.onDisconnect(seatRef).update({ status: 'offline' });
-        try {
-          await fb.set(fb.ref(fb.db, `roomList/${roomId}/players`), existing ? count : count + 1);
-        } catch (_e) {
-          // non-fatal
-        }
+        try { await fb.set(fb.ref(fb.db, `roomList/${roomId}/players`), existing ? count : count + 1); } catch (_e) {}
         activeRoomPw = pw;
         closeAllModals();
         enterOnlineRoom(roomId);
@@ -1456,6 +1691,47 @@
         errEl.textContent = 'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ ឬ RTDB Rules មិនអនុញ្ញាត!';
         errEl.classList.remove('hidden');
       }
+    }
+
+    function sendHandAck(dealId) {
+      if (!fb || !activeRoomId || !currentUser || !dealId || lastAckedDealId === dealId) return;
+      lastAckedDealId = dealId;
+      try {
+        fb.set(fb.ref(fb.db, `rooms/${activeRoomId}/seats/${currentUser.uid}/handAck`), dealId);
+      } catch (_e) {
+        // non-blocking
+      }
+    }
+
+    function subscribeMyHand(roomId) {
+      if (handUnsub) { handUnsub(); handUnsub = null; }
+      const handRef = fb.ref(fb.db, `roomHands/${roomId}/${currentUser.uid}`);
+      handUnsub = fb.onValue(
+        handRef,
+        (snap) => {
+          handSyncError = '';
+          const val = safeObj(snap.val());
+          const cards = sortCards(normalizeCards(val.cards));
+          const meta = safeObj(roomData?.meta);
+          if (cards.length > 0) {
+            myHand = cards;
+            if (meta.dealId) sendHandAck(meta.dealId);
+            if (meta.dealId && val.dealId && val.dealId !== meta.dealId) {
+              setTimeout(() => ensureMyHandLoaded(), 800);
+            }
+          } else if (meta.phase === 'waiting' || meta.phase === 'ended') {
+            myHand = [];
+          }
+          renderTable();
+        },
+        (err) => {
+          handSyncError = err?.code || err?.message || 'HAND_READ_ERROR';
+          renderHandAndActions();
+          setTimeout(() => {
+            if (mode === 'online' && activeRoomId === roomId) ensureMyHandLoaded();
+          }, 1500);
+        }
+      );
     }
 
     function enterOnlineRoom(roomId) {
@@ -1470,56 +1746,112 @@
         if (!snap.exists()) return;
         roomData = safeObj(snap.val());
         const meta = safeObj(roomData.meta);
+
+        // Apply settlement once per dealId
         if (meta.phase === 'ended' && meta.lastResult && meta.lastResult.handId && meta.lastResult.handId !== profile.lastSettledDealId) {
           const myDelta = Number(safeObj(meta.lastResult.deltas)[currentUser.uid] || 0);
           profile.lastSettledDealId = meta.lastResult.handId;
           saveCoins(myDelta, 0);
         }
-        ensureMyHandLoaded();
+
+        // Sync local hand if host auto-folded our turn after 5s grace
+        const myPlay = safeObj(safeObj(roomData.plays)[`r${meta.round}`])[currentUser.uid];
+        const mySeat = safeObj(safeObj(roomData.seats)[currentUser.uid]);
+        if (myPlay && myPlay.autoFold && myHand.length > Number(mySeat.cardCount ?? 0)) {
+          myHand.shift();
+          toast('⏰ អស់ពេល! ប្រព័ន្ធបានផ្កាប់បៀរស្វ័យប្រវត្តិ');
+        }
+
         renderTable();
         maybeRunHostBot();
       });
 
-      handUnsub = fb.onValue(fb.ref(fb.db, `roomHands/${roomId}/${currentUser.uid}`), (snap) => {
-        const val = safeObj(snap.val());
-        myHand = sortCards(normalizeCards(val.cards));
-        renderHandAndActions();
-      });
+      subscribeMyHand(roomId);
 
-      turnTimerInt = setInterval(() => {
-        if (!roomData || mode !== 'online') return;
+      // Automatic hand recovery loop (every 1.2s if active seat has 0 local cards)
+      handRecoveryInt = setInterval(() => {
+        if (mode !== 'online' || !roomData || !currentUser) return;
         const meta = safeObj(roomData.meta);
-        if (!['playing', 'r5', 'r6'].includes(meta.phase) || (meta.roundPauseUntil || 0) > Date.now()) return;
-        const left = Math.max(0, Math.ceil(((meta.turnDeadline || Date.now()) - Date.now()) / 1000));
+        const mySeat = safeObj(safeObj(roomData.seats)[currentUser.uid]);
+        if (
+          ['playing', 'r5', 'r6'].includes(meta.phase)
+          && mySeat.status === 'active'
+          && Number(mySeat.cardCount ?? 0) > 0
+          && myHand.length === 0
+        ) {
+          ensureMyHandLoaded();
+        }
+      }, 1200);
+
+      // Server-time turn countdown + strict anti-auto-drop guardrails
+      turnTimerInt = setInterval(() => {
+        if (mode !== 'online' || !roomData || !currentUser) return;
+        const meta = safeObj(roomData.meta);
+        if (!['playing', 'r5', 'r6'].includes(meta.phase) || (meta.roundPauseUntil || 0) > serverNow()) {
+          turnExpirySince = 0;
+          return;
+        }
+        const now = serverNow();
+        const deadline = Number(meta.turnDeadline || 0);
+        const tSec = Number(meta.turnDuration || meta.timer || 20);
+        const hasValidDeadline = deadline > 1e12;
+        const rem = hasValidDeadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : tSec;
+
         const el = document.getElementById(`tnum-${meta.turnUid}`);
-        if (el) el.textContent = `${left}s`;
-        if (left === 0 && meta.turnUid === currentUser?.uid && myHand.length) {
-          const r = meta.round;
-          if (r === 6) submitOnlineAction(myHand[0], 'reveal');
-          else if (!meta.highestUid) submitOnlineAction(myHand[myHand.length - 1], 'lead');
-          else if (r === 5) {
-            const kups = myHand.filter((c) => canBeat(c, meta.r5HighCard || meta.highestCard)).sort((a, b) => parseCard(a).rank - parseCard(b).rank);
-            submitOnlineAction(kups.length ? kups[0] : myHand[0], kups.length ? 'kup' : 'hide');
-          } else {
-            submitOnlineAction(myHand[0], 'fold');
+        if (el) el.textContent = hasValidDeadline ? `${rem}s` : '⏳';
+
+        // Local turn expiry hysteresis (1.5s continuous 0s + non-empty hand + handAck sent)
+        const myTurn = meta.turnUid === currentUser.uid;
+        if (myTurn && hasValidDeadline && rem <= 0 && myHand.length > 0 && lastAckedDealId === meta.dealId && !isSubmittingPlay) {
+          const turnKey = `${meta.dealId}:${meta.round}:${meta.turnSeq || 0}:${currentUser.uid}`;
+          if (!turnExpirySince) turnExpirySince = now;
+          if (now - turnExpirySince >= 1500 && lastSubmittedTurnKey !== turnKey) {
+            turnExpirySince = 0;
+            toast('⏰ អស់ពេល! ប្រព័ន្ធបានផ្កាប់បៀរស្វ័យប្រវត្តិ');
+            const r = meta.round;
+            if (r === 6) submitOnlineAction(myHand[0], 'reveal');
+            else if (!meta.highestUid) submitOnlineAction(myHand[myHand.length - 1], 'lead');
+            else if (r === 5) {
+              const kups = myHand.filter((c) => canBeat(c, meta.r5HighCard || meta.highestCard)).sort((a, b) => parseCard(a).rank - parseCard(b).rank);
+              submitOnlineAction(kups.length ? kups[0] : myHand[0], kups.length ? 'kup' : 'hide');
+            } else {
+              submitOnlineAction(myHand[0], 'fold');
+            }
+          }
+        } else {
+          turnExpirySince = 0;
+        }
+
+        // Host safety-net timeout ONLY after 5-second grace period in server time
+        const isHost = roomData.hostUid === currentUser.uid;
+        const turnSeat = safeObj(safeObj(roomData.seats)[meta.turnUid]);
+        if (isHost && hasValidDeadline && !turnSeat.isBot && meta.turnUid && now > deadline + 5000) {
+          const dealGrace = (now - Number(meta.dealStartedAt || 0)) > 3500;
+          if (dealGrace && !isSubmittingPlay) {
+            executeMove(meta.turnUid, 'HIDDEN', meta.round === 5 ? 'hide' : 'fold', false, true);
           }
         }
-      }, 500);
+      }, 400);
     }
 
     async function ensureMyHandLoaded() {
       if (!fb || !activeRoomId || !currentUser) return;
-      const meta = safeObj(roomData?.meta);
-      if (['playing', 'r5', 'r6'].includes(meta.phase) && myHand.length === 0) {
-        try {
-          const snap = await fb.get(fb.ref(fb.db, `roomHands/${activeRoomId}/${currentUser.uid}`));
-          if (snap.exists()) {
-            myHand = sortCards(normalizeCards(safeObj(snap.val()).cards));
-            renderHandAndActions();
+      try {
+        const snap = await fb.get(fb.ref(fb.db, `roomHands/${activeRoomId}/${currentUser.uid}`));
+        if (snap.exists()) {
+          handSyncError = '';
+          const val = safeObj(snap.val());
+          const cards = sortCards(normalizeCards(val.cards));
+          if (cards.length > 0) {
+            myHand = cards;
+            const meta = safeObj(roomData?.meta);
+            if (meta.dealId) sendHandAck(meta.dealId);
           }
-        } catch (_e) {
-          // ignore
         }
+        renderTable();
+      } catch (err) {
+        handSyncError = err?.code || err?.message || 'HAND_FETCH_FAILED';
+        renderHandAndActions();
       }
     }
 
@@ -1531,8 +1863,17 @@
       const botId = `bot_${Date.now().toString().slice(-4)}`;
       const name = BOT_NAMES[count % BOT_NAMES.length];
       await fb.set(fb.ref(fb.db, `rooms/${activeRoomId}/seats/${botId}`), {
-        uid: botId, seat: count, name, avatar: count % 6, coins: 12000, isBot: true, status: 'active', wins: 0, cardsLeft: 0, wonCards: []
+        uid: botId, seat: count, name, avatar: count % 6, coins: 12000,
+        isBot: true, status: 'active', wins: 0, cardCount: 0, handAck: '', wonCards: []
       });
+    }
+
+    async function hostRemoveBot() {
+      if (!fb || !roomData || roomData.hostUid !== currentUser?.uid) return;
+      const bots = Object.entries(safeObj(roomData.seats)).filter(([, s]) => s.isBot);
+      if (!bots.length) return;
+      const [botId] = bots[bots.length - 1];
+      await fb.set(fb.ref(fb.db, `rooms/${activeRoomId}/seats/${botId}`), null);
     }
 
     async function hostStartMatch() {
@@ -1542,28 +1883,43 @@
       if (entries.length < 2) return toast('ត្រូវមានអ្នកលេងយ៉ាងហោច ២ នាក់!');
 
       const deck = [];
-      for (const s of SUITS) for (let r = 2; r <= 14; r++) deck.push(RANK_CHAR[r] + s);
+      for (const s of SUITS) for (let r = 2; r <= 14; r++) deck.push(`${RANK_CHAR[r]}${s}`);
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
 
-      const dealId = `d_${Date.now()}`;
+      const dealId = `d_${serverNow()}_${Math.random().toString(36).slice(2, 7)}`;
+      const dealtHands = {};
       hostBotHands = {};
-      const seatUpdates = {};
-      const dealt = {};
 
-      // Step 1: Write ALL private hands BEFORE updating meta
+      const humanEntries = [];
       for (const [uid, seat] of entries) {
         const cards = sortCards(deck.splice(0, 6));
-        dealt[uid] = cards;
-        if (seat.isBot) {
-          hostBotHands[uid] = cards;
-        } else {
-          await fb.set(fb.ref(fb.db, `roomHands/${activeRoomId}/${uid}`), { cards, dealId });
-        }
+        dealtHands[uid] = cards;
+        if (seat.isBot) hostBotHands[uid] = cards;
+        else humanEntries.push(uid);
+      }
+
+      // STEP 1: Write EVERY human hand individually BEFORE starting Round 1
+      try {
+        await Promise.all(humanEntries.map((uid) =>
+          fb.set(fb.ref(fb.db, `roomHands/${activeRoomId}/${uid}`), {
+            cards: dealtHands[uid], dealId, handId: dealId, updatedAt: serverNow()
+          })
+        ));
+      } catch (err) {
+        SFX.err();
+        toast(`Hand deal failed (${err.code || err.message}) — Check RTDB Rules!`);
+        return;
+      }
+
+      // STEP 2: Reset seat states & clear old plays/reveals
+      const seatUpdates = {};
+      for (const [uid] of entries) {
         seatUpdates[`rooms/${activeRoomId}/seats/${uid}/wins`] = 0;
-        seatUpdates[`rooms/${activeRoomId}/seats/${uid}/cardsLeft`] = 6;
+        seatUpdates[`rooms/${activeRoomId}/seats/${uid}/cardCount`] = 6;
+        seatUpdates[`rooms/${activeRoomId}/seats/${uid}/handAck`] = '';
         seatUpdates[`rooms/${activeRoomId}/seats/${uid}/wonCards`] = [];
         seatUpdates[`rooms/${activeRoomId}/seats/${uid}/status`] = 'active';
       }
@@ -1572,11 +1928,12 @@
       await fb.update(fb.ref(fb.db), seatUpdates);
 
       const meta = safeObj(roomData.meta);
+      const tSec = Number(meta.timer || 20);
       const turnOrder = entries.map(([uid]) => uid);
 
-      // Step 2: Check Special Instant Win
+      // Check Special Instant Win
       for (const uid of turnOrder) {
-        const sp = detectSpecial(dealt[uid]);
+        const sp = detectSpecial(dealtHands[uid]);
         if (sp) {
           const res = computePayout(roomData.seats, uid, Number(meta.stake || 100), false, null, dealId);
           await fb.set(fb.ref(fb.db, `rooms/${activeRoomId}/meta`), {
@@ -1589,15 +1946,17 @@
         }
       }
 
-      // Step 3: Update meta to start Round 1
+      // STEP 3: Start Round 1 with serverTime deadline
       const starterUid = turnOrder[Math.floor(Math.random() * turnOrder.length)];
+      const now = serverNow();
       await fb.set(fb.ref(fb.db, `rooms/${activeRoomId}/meta`), {
         ...meta, dealId, handId: dealId, phase: 'playing', round: 1,
-        turnOrder, turnUid: starterUid, leadSuit: null, highestRank: 0, highestUid: null, highestCard: null,
-        r5LeadUid: '', r5LeadSuit: null, r5HighUid: null, r5HighCard: null, r5LastKopUid: null,
-        r5KupChain: [], r5FaceUpUids: [], r5Victims: [], r6LeadUid: '',
-        turnDeadline: Date.now() + (meta.timer || 15) * 1000, roundPauseUntil: 0,
-        lastRoundBanner: null, winnerUid: '', winType: '', lastResult: null
+        turnOrder, turnUid: starterUid, turnSeq: 1, turnDuration: tSec,
+        leadSuit: null, highestRank: 0, highestUid: null, highestCard: null,
+        r5LeadUid: '', r5LeadSuit: null, r5HighUid: null, r5HighCard: null,
+        r5LastKopUid: null, r5KupChain: [], r5Victims: [], r6LeadUid: '',
+        dealStartedAt: now, turnDeadline: now + tSec * 1000,
+        roundPauseUntil: 0, lastRoundBanner: null, winnerUid: '', winType: '', lastResult: null
       });
       SFX.deal();
     }
@@ -1605,7 +1964,7 @@
     function maybeRunHostBot() {
       if (!fb || !roomData || roomData.hostUid !== currentUser?.uid) return;
       const meta = safeObj(roomData.meta);
-      if (!['playing', 'r5', 'r6'].includes(meta.phase) || (meta.roundPauseUntil || 0) > Date.now()) return;
+      if (!['playing', 'r5', 'r6'].includes(meta.phase) || (meta.roundPauseUntil || 0) > serverNow()) return;
       const turnUid = meta.turnUid;
       if (!safeObj(roomData.seats)[turnUid]?.isBot) return;
       clearTimeout(maybeRunHostBot._t);
@@ -1615,12 +1974,9 @@
         const r = meta.round;
         let chosen = hand[0];
         let act = 'fold';
-        if (r === 6) {
-          act = 'reveal';
-        } else if (!meta.highestUid) {
-          chosen = hand[hand.length - 1];
-          act = 'lead';
-        } else if (r <= 4) {
+        if (r === 6) act = 'reveal';
+        else if (!meta.highestUid) { chosen = hand[hand.length - 1]; act = 'lead'; }
+        else if (r <= 4) {
           const bs = hand.filter((c) => canBeat(c, meta.highestCard)).sort((a, b) => parseCard(a).rank - parseCard(b).rank);
           if (bs.length) { chosen = bs[0]; act = 'beat'; }
         } else if (r === 5) {
@@ -1629,7 +1985,7 @@
           else act = 'hide';
         }
         hostBotHands[turnUid] = hand.filter((c) => c !== chosen);
-        executeMove(turnUid, chosen, act, true);
+        executeMove(turnUid, chosen, act, true, false);
       }, 750);
     }
 
@@ -1646,37 +2002,52 @@
         winTotal += pay;
       });
       deltas[winnerUid] = winTotal;
-      return { handId: handId || `h_${Date.now()}`, winnerUid, stake, isLong: Boolean(isLong), kupUid: kupUid || null, deltas };
+      return { handId: handId || `h_${serverNow()}`, winnerUid, stake, isLong: Boolean(isLong), kupUid: kupUid || null, deltas };
     }
 
     async function submitOnlineAction(cardCode, action) {
-      if (!fb || !roomData || !currentUser) return;
-      myHand = myHand.filter((c) => c !== cardCode);
-      selectedCard = null;
-      renderHandAndActions();
-      await fb.set(fb.ref(fb.db, `roomHands/${activeRoomId}/${currentUser.uid}`), {
-        cards: myHand, dealId: roomData.meta?.dealId || ''
-      });
-      await executeMove(currentUser.uid, cardCode, action, false);
+      if (!fb || !roomData || !currentUser || isSubmittingPlay) return;
+      const meta = safeObj(roomData.meta);
+      const turnKey = `${meta.dealId}:${meta.round}:${meta.turnSeq || 0}:${currentUser.uid}`;
+      if (lastSubmittedTurnKey === turnKey) return;
+
+      isSubmittingPlay = true;
+      lastSubmittedTurnKey = turnKey;
+      try {
+        myHand = myHand.filter((c) => c !== cardCode);
+        selectedCard = null;
+        renderHandAndActions();
+        await fb.set(fb.ref(fb.db, `roomHands/${activeRoomId}/${currentUser.uid}`), {
+          cards: myHand, dealId: meta.dealId || '', handId: meta.dealId || '', updatedAt: serverNow()
+        });
+        await executeMove(currentUser.uid, cardCode, action, false, false);
+      } finally {
+        isSubmittingPlay = false;
+      }
     }
 
-    async function executeMove(uid, cardCode, action, isBot) {
+    async function executeMove(uid, cardCode, action, isBot, isHostAutoFold) {
       const meta = safeObj(roomData.meta);
       const r = meta.round;
       const seats = safeObj(roomData.seats);
-      const pCard = parseCard(cardCode);
-      const isHidden = action === 'fold' || action === 'hide';
+      const pCard = isHostAutoFold ? null : parseCard(cardCode);
+      const isHidden = isHostAutoFold || action === 'fold' || action === 'hide';
       const curPlays = safeObj(safeObj(roomData.plays)[`r${r}`]);
       const order = Object.keys(curPlays).length;
+      const now = serverNow();
       const updates = {};
 
       updates[`rooms/${activeRoomId}/plays/r${r}/${uid}`] = {
-        uid, name: seats[uid]?.name || 'Player', card: isHidden ? 'HIDDEN' : cardCode,
-        mode: action, faceDown: isHidden, isKup: action === 'kup', beaten: false, order, ts: Date.now()
+        uid, name: seats[uid]?.name || 'Player',
+        card: isHidden ? 'HIDDEN' : cardCode,
+        mode: action, faceDown: isHidden, faceUp: !isHidden,
+        autoFold: Boolean(isHostAutoFold), isKup: action === 'kup',
+        beaten: false, order, ts: now
       };
-      if (action === 'reveal') {
+
+      if (action === 'reveal' && pCard) {
         updates[`rooms/${activeRoomId}/reveals/${uid}`] = {
-          uid, name: seats[uid]?.name || 'Player', card: cardCode, ts: Date.now()
+          uid, name: seats[uid]?.name || 'Player', card: cardCode, ts: now
         };
       }
 
@@ -1684,14 +2055,14 @@
       let r5KupChain = safeArr(meta.r5KupChain).slice();
       let r5Victims = safeArr(meta.r5Victims).slice();
 
-      if (action === 'lead') {
+      if (pCard && action === 'lead') {
         leadSuit = pCard.suit; highestRank = pCard.rank; highestUid = uid; highestCard = cardCode;
         if (r === 5) {
           r5LeadUid = uid; r5LeadSuit = pCard.suit; r5HighUid = uid; r5HighCard = cardCode; r5LastKopUid = null;
           r5KupChain = [{ uid, name: seats[uid]?.name || 'Player', card: cardCode, isKup: false }];
           r5Victims = [];
         }
-      } else if (action === 'beat' || action === 'kup') {
+      } else if (pCard && (action === 'beat' || action === 'kup')) {
         if (highestUid) updates[`rooms/${activeRoomId}/plays/r${r}/${highestUid}/beaten`] = true;
         if (r === 5 && highestUid && !r5Victims.includes(highestUid)) r5Victims.push(highestUid);
         highestRank = pCard.rank; highestUid = uid; highestCard = cardCode;
@@ -1699,7 +2070,7 @@
           r5HighUid = uid; r5HighCard = cardCode; r5LastKopUid = uid;
           r5KupChain.push({ uid, name: seats[uid]?.name || 'Player', card: cardCode, isKup: true });
         }
-      } else if (action === 'reveal') {
+      } else if (pCard && action === 'reveal') {
         if (!highestUid) {
           leadSuit = pCard.suit; highestRank = pCard.rank; highestUid = uid; highestCard = cardCode;
         } else if (pCard.suit === leadSuit && pCard.rank > highestRank) {
@@ -1709,15 +2080,17 @@
       }
 
       const seat = seats[uid] || {};
-      updates[`rooms/${activeRoomId}/seats/${uid}/cardsLeft`] = Math.max(0, (seat.cardsLeft ?? 6) - 1);
+      updates[`rooms/${activeRoomId}/seats/${uid}/cardCount`] = Math.max(0, Number(seat.cardCount ?? 6) - 1);
 
       const activeOrder = toList(meta.turnOrder).filter((id) => seats[id]?.status === 'active');
       const playedCount = activeOrder.filter((id) => id === uid || curPlays[id]).length;
+      const tSec = Number(meta.turnDuration || meta.timer || 20);
 
       if (playedCount >= activeOrder.length) {
-        const winName = seats[highestUid]?.name || 'Player';
+        const winUid = highestUid || activeOrder[0];
+        const winName = seats[winUid]?.name || 'Player';
         const winCardTxt = highestCard ? `${RANK_LABEL[parseCard(highestCard).rank]}${SUIT_META[parseCard(highestCard).suit].sym}` : '';
-        const isLong = r === 6 && Boolean(r5LastKopUid && highestUid !== r5LastKopUid && r5Victims.includes(highestUid));
+        const isLong = r === 6 && Boolean(r5LastKopUid && winUid !== r5LastKopUid && r5Victims.includes(winUid));
         const banner = r <= 4
           ? `🏆 ${winName} ឈ្នះជុំ ${r} ដោយ ${winCardTxt}!`
           : r === 5
@@ -1727,16 +2100,16 @@
               : `🎉 ${winName} ឈ្នះក្តារ (${winCardTxt})!`;
 
         if (r <= 4) {
-          const prevWon = toList(seats[highestUid]?.wonCards);
+          const prevWon = toList(seats[winUid]?.wonCards);
           if (highestCard) prevWon.push(highestCard);
-          updates[`rooms/${activeRoomId}/seats/${highestUid}/wins`] = (seats[highestUid]?.wins || 0) + 1;
-          updates[`rooms/${activeRoomId}/seats/${highestUid}/wonCards`] = prevWon;
+          updates[`rooms/${activeRoomId}/seats/${winUid}/wins`] = (seats[winUid]?.wins || 0) + 1;
+          updates[`rooms/${activeRoomId}/seats/${winUid}/wonCards`] = prevWon;
         }
 
         updates[`rooms/${activeRoomId}/meta`] = {
-          ...meta, leadSuit, highestRank, highestUid, highestCard,
+          ...meta, leadSuit, highestRank, highestUid: winUid, highestCard,
           r5LeadUid, r5LeadSuit, r5HighUid, r5HighCard, r5LastKopUid, r5KupChain, r5Victims,
-          lastRoundBanner: banner, roundPauseUntil: Date.now() + 2200, turnUid: ''
+          lastRoundBanner: banner, roundPauseUntil: now + 2200, turnUid: '', turnSeq: (meta.turnSeq || 0) + 1
         };
         addLog(banner);
         await fb.update(fb.ref(fb.db), updates);
@@ -1745,17 +2118,17 @@
         if (lastTransitionKey !== tKey) {
           lastTransitionKey = tKey;
           clearTimeout(roundAdvanceTimer);
-          roundAdvanceTimer = setTimeout(() => advanceAfterRound(r, highestUid, activeOrder), 2200);
+          roundAdvanceTimer = setTimeout(() => advanceAfterRound(r, winUid, activeOrder), 2200);
         }
       } else {
         const nextIdx = (activeOrder.indexOf(uid) + 1) % activeOrder.length;
-        const kupBanner = action === 'kup' ? `🔥 គប់! ${seats[uid]?.name} គប់ដោយ ${RANK_LABEL[pCard.rank]}${SUIT_META[pCard.suit].sym}!` : null;
+        const kupBanner = action === 'kup' && pCard ? `🔥 គប់! ${seats[uid]?.name} គប់ដោយ ${RANK_LABEL[pCard.rank]}${SUIT_META[pCard.suit].sym}!` : null;
         if (kupBanner) addLog(kupBanner);
         updates[`rooms/${activeRoomId}/meta`] = {
           ...meta, leadSuit, highestRank, highestUid, highestCard,
           r5LeadUid, r5LeadSuit, r5HighUid, r5HighCard, r5LastKopUid, r5KupChain, r5Victims,
-          turnUid: activeOrder[nextIdx], turnDeadline: Date.now() + (meta.timer || 15) * 1000,
-          lastRoundBanner: kupBanner, roundPauseUntil: 0
+          turnUid: activeOrder[nextIdx], turnSeq: (meta.turnSeq || 0) + 1,
+          turnDeadline: now + tSec * 1000, lastRoundBanner: kupBanner, roundPauseUntil: 0
         };
         await fb.update(fb.ref(fb.db), updates);
       }
@@ -1810,19 +2183,21 @@
       const nextR = r + 1;
       const r6Lead = nextR === 6 ? (meta.r5HighUid || winnerUid) : '';
       const nextTurn = nextR === 6 ? r6Lead : winnerUid;
+      const tSec = Number(meta.turnDuration || meta.timer || 20);
       const banner6 = nextR === 6
         ? (meta.r5LastKopUid ? `វគ្គទី ២ — ជុំ ៦: ${seats[meta.r5LastKopUid]?.name} (អ្នកគប់ចុងក្រោយ) បើកសន្លឹកទី ៦ មុនគេ!` : `វគ្គទី ២ — ជុំ ៦: ${seats[r6Lead]?.name} បើកសន្លឹកទី ៦ មុនគេ!`)
         : null;
       updates[`rooms/${activeRoomId}/meta`] = {
         ...meta, phase: nextR === 5 ? 'r5' : nextR === 6 ? 'r6' : 'playing',
-        round: nextR, turnUid: nextTurn, leadSuit: null, highestRank: 0, highestUid: null, highestCard: null,
-        r6LeadUid: r6Lead, turnDeadline: Date.now() + (meta.timer || 15) * 1000,
+        round: nextR, turnUid: nextTurn, turnSeq: (meta.turnSeq || 0) + 1,
+        leadSuit: null, highestRank: 0, highestUid: null, highestCard: null,
+        r6LeadUid: r6Lead, turnDeadline: serverNow() + tSec * 1000,
         roundPauseUntil: 0, lastRoundBanner: banner6
       };
       await fb.update(fb.ref(fb.db), updates);
     }
 
-    // 10. OFFLINE AI MODE (WITH GUARANTEED គប់ / ឡង TEST TOGGLE)
+    // 11. OFFLINE AI MODE
     function startOfflineMatch() {
       cleanupRoom();
       mode = 'offline';
@@ -1831,7 +2206,7 @@
       document.getElementById('tbl-mode-badge').textContent = offlineTestKup ? 'TEST គប់/ឡង' : 'OFFLINE AI';
 
       const deck = [];
-      for (const s of SUITS) for (let r = 2; r <= 14; r++) deck.push(RANK_CHAR[r] + s);
+      for (const s of SUITS) for (let r = 2; r <= 14; r++) deck.push(`${RANK_CHAR[r]}${s}`);
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1844,16 +2219,16 @@
         myHand = sortCards(['9S', 'KH']);
         hostBotHands.bot_1 = sortCards(['KS', '4H']);
         hostBotHands.bot_2 = sortCards(['6S', '8D']);
-        seats.local_me = { uid: 'local_me', seat: 0, name: profile.name, avatar: profile.avatar || 0, coins: profile.coins, isBot: false, status: 'active', cardsLeft: 2, wins: 1, wonCards: ['9H'] };
-        seats.bot_1 = { uid: 'bot_1', seat: 1, name: 'sambo', avatar: 1, coins: 12000, isBot: true, status: 'active', cardsLeft: 2, wins: 2, wonCards: ['AS', 'QD'] };
-        seats.bot_2 = { uid: 'bot_2', seat: 2, name: 'mengleang', avatar: 2, coins: 12000, isBot: true, status: 'active', cardsLeft: 2, wins: 1, wonCards: ['JH'] };
-        seats.bot_3 = { uid: 'bot_3', seat: 3, name: 'svicheka', avatar: 3, coins: 12000, isBot: true, status: 'eliminated', cardsLeft: 2, wins: 0, wonCards: [] };
+        seats.local_me = { uid: 'local_me', seat: 0, name: profile.name, avatar: profile.avatar || 0, coins: profile.coins, isBot: false, status: 'active', cardCount: 2, wins: 1, wonCards: ['9H'] };
+        seats.bot_1 = { uid: 'bot_1', seat: 1, name: 'sambo', avatar: 1, coins: 12000, isBot: true, status: 'active', cardCount: 2, wins: 2, wonCards: ['AS', 'QD'] };
+        seats.bot_2 = { uid: 'bot_2', seat: 2, name: 'mengleang', avatar: 2, coins: 12000, isBot: true, status: 'active', cardCount: 2, wins: 1, wonCards: ['JH'] };
+        seats.bot_3 = { uid: 'bot_3', seat: 3, name: 'svicheka', avatar: 3, coins: 12000, isBot: true, status: 'eliminated', cardCount: 2, wins: 0, wonCards: [] };
         roomData = {
           hostUid: 'local_me', seats,
           plays: { r5: { bot_1: { uid: 'bot_1', name: 'sambo', card: '5S', mode: 'lead', beaten: false, isKup: false, order: 0 } } },
           reveals: {},
           meta: {
-            stake: currentStake, timer: 15, phase: 'r5', dealId: `off_${Date.now()}`, handId: `off_${Date.now()}`,
+            stake: currentStake, timer: 20, phase: 'r5', dealId: `off_${serverNow()}`, handId: `off_${serverNow()}`,
             round: 5, turnOrder: ['bot_1', 'local_me', 'bot_2'], turnUid: 'local_me',
             leadSuit: 'S', highestRank: 5, highestUid: 'bot_1', highestCard: '5S',
             r5LeadUid: 'bot_1', r5LeadSuit: 'S', r5HighUid: 'bot_1', r5HighCard: '5S', r5LastKopUid: null,
@@ -1870,13 +2245,13 @@
           seats[uid] = {
             uid, seat: i, name: i === 0 ? profile.name : BOT_NAMES[i - 1],
             avatar: i, coins: i === 0 ? profile.coins : 12000, isBot: i !== 0,
-            status: 'active', cardsLeft: 6, wins: 0, wonCards: []
+            status: 'active', cardCount: 6, wins: 0, wonCards: []
           };
         }
         roomData = {
           hostUid: 'local_me', seats, plays: {}, reveals: {},
           meta: {
-            stake: currentStake, timer: 15, phase: 'playing', dealId: `off_${Date.now()}`, handId: `off_${Date.now()}`,
+            stake: currentStake, timer: 20, phase: 'playing', dealId: `off_${serverNow()}`, handId: `off_${serverNow()}`,
             round: 1, turnOrder: ['local_me', 'bot_1', 'bot_2', 'bot_3'], turnUid: 'local_me',
             leadSuit: null, highestRank: 0, highestUid: null, highestCard: null,
             r5LeadUid: '', r5LeadSuit: null, r5HighUid: null, r5HighCard: null, r5LastKopUid: null,
@@ -1907,7 +2282,7 @@
         uid, name: roomData.seats[uid].name, card: isHidden ? 'HIDDEN' : cardCode,
         mode: action, faceDown: isHidden, isKup: action === 'kup', beaten: false, order
       };
-      roomData.seats[uid].cardsLeft = Math.max(0, roomData.seats[uid].cardsLeft - 1);
+      roomData.seats[uid].cardCount = Math.max(0, roomData.seats[uid].cardCount - 1);
 
       if (action === 'lead') {
         meta.leadSuit = p.suit; meta.highestRank = p.rank; meta.highestUid = uid; meta.highestCard = cardCode;
@@ -2019,7 +2394,7 @@
       offlineAdvance(uid, c, a);
     }
 
-    // 11. RENDER TABLE & HAND
+    // 12. RENDER TABLE & HAND
     function renderTable() {
       if (!roomData) return;
       const meta = safeObj(roomData.meta);
@@ -2038,7 +2413,6 @@
             : meta.r5LastKopUid ? 'វគ្គ ២ • ជុំ 6/6 (ឡង?)' : 'វគ្គ ២ • ជុំ 6/6 (កាត់សេចក្តី)';
       document.getElementById('tbl-suit-icon').textContent = meta.leadSuit ? SUIT_META[meta.leadSuit].sym : '';
 
-      // Self mini strip
       const me = seatsObj[myUid] || {};
       document.getElementById('self-avatar-mini').innerHTML = avatarSVG(me.avatar ?? profile.avatar ?? 0);
       document.getElementById('self-name-mini').textContent = me.name || profile.name;
@@ -2047,7 +2421,6 @@
       document.getElementById('self-status-mini').textContent = me.status === 'eliminated' ? 'ងាប់' : '';
       document.getElementById('self-status-mini').className = me.status === 'eliminated' ? 'bg-rose-700 px-1.5 rounded text-[10px] font-bold' : '';
 
-      // Waiting overlay
       const wBox = document.getElementById('waiting-box');
       if (meta.phase === 'waiting') {
         wBox.classList.remove('hidden');
@@ -2058,28 +2431,27 @@
         wBox.classList.add('hidden');
       }
 
-      // Opponents
       const opps = Object.entries(seatsObj).filter(([uid]) => uid !== myUid);
       document.getElementById('opponents-layer').innerHTML = opps.map(([uid, s], i) => {
         const pos = `seat-pos-${(i % 5) + 1}`;
         const activeTurn = isPlaying && meta.turnUid === uid;
-        const wonHtml = toList(s.wonCards).slice(0, 4).map((c) => `<div class="w-6 h-8 rounded shadow">${cardSVG(c)}</div>`).join('');
+        const wonHtml = toList(s.wonCards).slice(0, 4).map((c) => `<div class="w-5 h-7 rounded shadow">${cardSVG(c)}</div>`).join('');
         return `
           <div class="absolute ${pos} flex flex-col items-center z-20">
-            <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 ${activeTurn ? 'border-amber-300 turn-pulse' : 'border-white/70'} overflow-hidden bg-slate-800 shadow-lg">
+            <div class="relative w-11 h-11 sm:w-13 sm:h-13 rounded-full border-2 ${activeTurn ? 'border-amber-300 turn-pulse' : 'border-white/70'} overflow-hidden bg-slate-800 shadow-lg">
               ${avatarSVG(s.avatar || 0)}
-              ${activeTurn ? `<span id="tnum-${uid}" class="absolute -top-1 -right-1 bg-amber-400 text-amber-950 font-extrabold text-[10px] px-1.5 rounded-full">15s</span>` : ''}
+              ${activeTurn ? `<span id="tnum-${uid}" class="absolute -top-1 -right-1 bg-amber-400 text-amber-950 font-extrabold text-[10px] px-1 rounded-full">⏳</span>` : ''}
             </div>
-            <div class="mt-0.5 bg-black/70 rounded-full px-2 text-[10px] font-bold max-w-[96px] truncate">${escHtml(s.name)}</div>
-            <div class="flex items-center gap-1 mt-0.5 text-[10px] font-bold">
-              ${s.wins ? `<span class="bg-amber-400/90 text-amber-950 px-1.5 rounded-full">★${s.wins}</span>` : ''}
-              ${s.status === 'eliminated' ? '<span class="bg-rose-700 border border-rose-300 px-1.5 rounded-full">ងាប់</span>' : ''}
+            <div class="mt-0.5 bg-black/70 rounded-full px-2 text-[10px] font-bold max-w-[92px] truncate">${escHtml(s.name)}</div>
+            <div class="flex items-center gap-1 mt-0.5 text-[9px] font-bold">
+              ${isPlaying ? `<span class="bg-blue-900/90 border border-blue-300/60 px-1 rounded">x${Number(s.cardCount ?? 0)}</span>` : ''}
+              ${s.wins ? `<span class="bg-amber-400/90 text-amber-950 px-1 rounded-full">★${s.wins}</span>` : ''}
+              ${s.status === 'eliminated' ? '<span class="bg-rose-700 px-1 rounded-full">ងាប់</span>' : ''}
             </div>
             ${wonHtml ? `<div class="flex gap-0.5 mt-0.5">${wonHtml}</div>` : ''}
           </div>`;
       }).join('');
 
-      // Round banner
       const rb = document.getElementById('round-banner');
       if (meta.lastRoundBanner) {
         rb.textContent = meta.lastRoundBanner;
@@ -2088,7 +2460,6 @@
         rb.classList.add('hidden');
       }
 
-      // Center trick cards
       const trickRow = document.getElementById('trick-cards-row');
       if (isPlaying && meta.round === 5 && safeArr(meta.r5KupChain).length) {
         const chain = safeArr(meta.r5KupChain);
@@ -2097,12 +2468,12 @@
           return `
             ${idx > 0 ? '<span class="text-amber-300 text-lg sm:text-2xl font-bold">→</span>' : ''}
             <div class="flex flex-col items-center">
-              <div class="relative w-14 h-20 sm:w-16 sm:h-24 rounded-lg ${isLast ? 'ring-4 ring-amber-300 shadow-2xl scale-105' : ''}">
+              <div class="relative w-12 h-[70px] sm:w-16 sm:h-24 rounded-lg ${isLast ? 'ring-4 ring-amber-300 shadow-2xl scale-105' : ''}">
                 ${cardSVG(item.card)}
-                ${!isLast ? '<div class="absolute inset-0 bg-black/50 rounded-lg flex flex-col items-center justify-center"><span class="text-xl">🚫</span><span class="text-[8px] font-bold bg-rose-700 px-1 rounded">ត្រូវគប់</span></div>' : ''}
-                ${isLast ? `<div class="absolute -top-2.5 -right-2 bg-amber-400 text-amber-950 font-bold text-[10px] rounded-full px-1.5 py-0.5 shadow">${item.isKup ? 'គប់ ★' : '★'}</div>` : ''}
+                ${!isLast ? '<div class="absolute inset-0 bg-black/50 rounded-lg flex flex-col items-center justify-center"><span class="text-lg">🚫</span><span class="text-[8px] font-bold bg-rose-700 px-1 rounded">ត្រូវគប់</span></div>' : ''}
+                ${isLast ? `<div class="absolute -top-2 -right-2 bg-amber-400 text-amber-950 font-bold text-[9px] rounded-full px-1.5 shadow">${item.isKup ? 'គប់ ★' : '★'}</div>` : ''}
               </div>
-              <div class="mt-1 bg-black/70 rounded-full px-2 text-[10px] font-bold ${isLast ? 'text-amber-300' : 'text-white'} max-w-[80px] truncate">${escHtml(item.name)}</div>
+              <div class="mt-0.5 bg-black/70 rounded-full px-2 text-[9px] font-bold ${isLast ? 'text-amber-300' : 'text-white'} max-w-[76px] truncate">${escHtml(item.name)}</div>
             </div>`;
         }).join('');
       } else {
@@ -2113,17 +2484,16 @@
           const beaten = pl.beaten || (!isHidden && meta.leadSuit && parseCard(pl.card)?.suit === meta.leadSuit && parseCard(pl.card)?.rank < meta.highestRank);
           return `
             <div class="flex flex-col items-center">
-              <div class="relative w-14 h-20 sm:w-16 sm:h-24 rounded-lg ${isHi ? 'ring-4 ring-amber-300 shadow-2xl scale-105' : ''}">
+              <div class="relative w-12 h-[70px] sm:w-16 sm:h-24 rounded-lg ${isHi ? 'ring-4 ring-amber-300 shadow-2xl scale-105' : ''}">
                 ${isHidden ? cardBackSVG() : cardSVG(pl.card)}
-                ${beaten ? '<div class="absolute inset-0 bg-black/45 rounded-lg flex items-center justify-center"><span class="text-xl">🚫</span></div>' : ''}
-                ${isHi ? '<div class="absolute -top-2.5 -right-2 bg-amber-400 text-amber-950 font-bold text-[10px] rounded-full px-1.5 py-0.5 shadow">★</div>' : ''}
+                ${beaten ? '<div class="absolute inset-0 bg-black/45 rounded-lg flex items-center justify-center"><span class="text-lg">🚫</span></div>' : ''}
+                ${isHi ? '<div class="absolute -top-2 -right-2 bg-amber-400 text-amber-950 font-bold text-[9px] rounded-full px-1.5 shadow">★</div>' : ''}
               </div>
-              <div class="mt-1 bg-black/65 rounded-full px-2 text-[10px] font-bold ${isHi ? 'text-amber-300' : 'text-white'} max-w-[84px] truncate">${escHtml(pl.name)}${isHidden ? (pl.mode === 'hide' ? ' (លាក់)' : ' (ផ្កាប់)') : ''}</div>
+              <div class="mt-0.5 bg-black/65 rounded-full px-2 text-[9px] font-bold ${isHi ? 'text-amber-300' : 'text-white'} max-w-[80px] truncate">${escHtml(pl.name)}${pl.autoFold ? ' (auto)' : isHidden ? (pl.mode === 'hide' ? ' (លាក់)' : ' (ផ្កាប់)') : ''}</div>
             </div>`;
         }).join('') : '';
       }
 
-      // Winner / ឡង overlay
       const winBox = document.getElementById('winner-box');
       if (meta.phase === 'ended') {
         winBox.classList.remove('hidden');
@@ -2161,8 +2531,23 @@
 
       const meta = safeObj(roomData.meta);
       const myUid = mode === 'offline' ? 'local_me' : currentUser?.uid;
+      const mySeat = safeObj(safeObj(roomData.seats)[myUid]);
       const isPlaying = ['playing', 'r5', 'r6'].includes(meta.phase);
-      const isTurn = isPlaying && meta.turnUid === myUid && (meta.roundPauseUntil || 0) <= Date.now();
+      const isTurn = isPlaying && meta.turnUid === myUid && (meta.roundPauseUntil || 0) <= serverNow();
+
+      // Explicit loading/retry box if hand is missing during an active game
+      if (isPlaying && mySeat.status === 'active' && Number(mySeat.cardCount ?? 0) > 0 && myHand.length === 0) {
+        pEl.className = 'mb-1.5 text-xs font-bold px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-200';
+        pEl.textContent = handSyncError ? `Sync error: ${handSyncError}` : 'កំពុងទាញយកសន្លឹកបៀរ...';
+        hEl.innerHTML = `
+          <div class="bg-slate-900/90 border border-amber-400/70 rounded-2xl px-4 py-3 text-center">
+            <div class="text-xs text-amber-200 font-bold mb-2">កំពុងទាញយកសន្លឹកបៀរ... ${handSyncError ? `(${escHtml(handSyncError)})` : ''}</div>
+            <button data-action="sync-hand" class="btn-glossy bg-sky-600 hover:bg-sky-500 text-white px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">↻ ទាញបៀរឡើងវិញ</button>
+          </div>`;
+        aEl.innerHTML = '';
+        return;
+      }
+
       const hiCard = meta.round === 5 ? (meta.r5HighCard || meta.highestCard || null) : (meta.highestCard || null);
       const qualifyingKups = (meta.round === 5 && hiCard) ? myHand.filter((c) => canBeat(c, hiCard)) : [];
       const mustKup = isTurn && meta.round === 5 && Boolean(hiCard) && qualifyingKups.length > 0;
@@ -2171,23 +2556,23 @@
         pEl.textContent = '';
       } else if (isTurn) {
         if (meta.round === 6) {
-          pEl.className = 'mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-amber-400 text-amber-950 shadow';
+          pEl.className = 'mb-1.5 text-xs font-bold px-3.5 py-0.5 rounded-full bg-amber-400 text-amber-950 shadow';
           pEl.textContent = 'វគ្គទី ២ — ជុំ 6: បើកសន្លឹកទី ៦ កាត់សេចក្តី!';
         } else if (!hiCard) {
-          pEl.className = 'mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-amber-400 text-amber-950 shadow';
+          pEl.className = 'mb-1.5 text-xs font-bold px-3.5 py-0.5 rounded-full bg-amber-400 text-amber-950 shadow';
           pEl.textContent = meta.round === 5 ? 'វគ្គទី ២ — ជុំ 5: ចេញបៀរ ១ សន្លឹកផ្ងារមុនគេ!' : 'វេនអ្នក! ចេញបៀរ ១ សន្លឹក';
         } else if (mustKup) {
-          pEl.className = 'mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-orange-500 text-white shadow turn-pulse';
+          pEl.className = 'mb-1.5 text-xs font-bold px-3.5 py-0.5 rounded-full bg-orange-500 text-white shadow turn-pulse';
           pEl.textContent = `🔥 ត្រូវតែគប់! (ធំជាង ${RANK_LABEL[parseCard(hiCard).rank]}${SUIT_META[parseCard(hiCard).suit].sym})`;
         } else if (meta.round === 5) {
-          pEl.className = 'mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-amber-400 text-amber-950 shadow';
+          pEl.className = 'mb-1.5 text-xs font-bold px-3.5 py-0.5 rounded-full bg-amber-400 text-amber-950 shadow';
           pEl.textContent = `ជុំទី 5: គ្មាន ${SUIT_META[parseCard(hiCard).suit].sym} ធំជាង — ជ្រើសបៀរ ១ ផ្កាប់លាក់ទុក`;
         } else {
-          pEl.className = 'mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-amber-400 text-amber-950 shadow';
+          pEl.className = 'mb-1.5 text-xs font-bold px-3.5 py-0.5 rounded-full bg-amber-400 text-amber-950 shadow';
           pEl.textContent = `វេនអ្នក! ស៊ី (ធំជាង ${RANK_LABEL[parseCard(hiCard).rank]}${SUIT_META[parseCard(hiCard).suit].sym}) ឬ បោះចោល`;
         }
       } else {
-        pEl.className = 'mb-2 text-xs font-bold px-3.5 py-1 rounded-full bg-black/60 border border-white/20 text-amber-200';
+        pEl.className = 'mb-1.5 text-xs font-bold px-3.5 py-0.5 rounded-full bg-black/65 border border-white/20 text-amber-200';
         const tn = safeObj(safeObj(roomData.seats)[meta.turnUid]).name || '...';
         pEl.textContent = meta.lastRoundBanner || `កំពុងរង់ចាំ ${tn} ចេញបៀរ...`;
       }
@@ -2226,7 +2611,7 @@
 
       if (!isTurn) { aEl.innerHTML = ''; return; }
       if (meta.round === 6 && myHand.length) {
-        aEl.innerHTML = '<button data-action="act-reveal" class="btn-glossy bg-amber-400 text-amber-950 rounded-full px-8 py-2 text-sm font-extrabold cursor-pointer">បើកសន្លឹកទី ៦ (Reveal)</button>';
+        aEl.innerHTML = '<button data-action="act-reveal" class="btn-glossy bg-amber-400 text-amber-950 rounded-full px-8 py-1.5 text-sm font-extrabold cursor-pointer">បើកសន្លឹកទី ៦ (Reveal)</button>';
         return;
       }
       if (!selectedCard) {
@@ -2234,19 +2619,19 @@
         return;
       }
       if (!hiCard) {
-        aEl.innerHTML = '<button data-action="act-lead" class="btn-glossy bg-emerald-500 text-emerald-950 rounded-full px-8 py-2 text-sm font-extrabold cursor-pointer">ចេញបៀរ (Play)</button>';
+        aEl.innerHTML = '<button data-action="act-lead" class="btn-glossy bg-emerald-500 text-emerald-950 rounded-full px-8 py-1.5 text-sm font-extrabold cursor-pointer">ចេញបៀរ (Play)</button>';
       } else if (mustKup) {
         const lbl = `${RANK_LABEL[parseCard(selectedCard).rank]}${SUIT_META[parseCard(selectedCard).suit].sym}`;
-        aEl.innerHTML = `<button data-action="act-kup" class="btn-glossy turn-pulse bg-gradient-to-b from-amber-400 to-orange-600 border border-yellow-200 rounded-full px-8 py-2 text-sm font-extrabold cursor-pointer">🔥 គប់! (${lbl})</button>`;
+        aEl.innerHTML = `<button data-action="act-kup" class="btn-glossy turn-pulse bg-gradient-to-b from-amber-400 to-orange-600 border border-yellow-200 rounded-full px-8 py-1.5 text-sm font-extrabold cursor-pointer">🔥 គប់! (${lbl})</button>`;
       } else {
         const canB = meta.round <= 4 && canBeat(selectedCard, hiCard);
         aEl.innerHTML = `
-          ${canB ? '<button data-action="act-beat" class="btn-glossy bg-emerald-500 text-emerald-950 rounded-full px-6 py-2 text-sm font-extrabold cursor-pointer">ស៊ី / កាត់ (Beat)</button>' : ''}
-          <button data-action="act-fold" class="btn-glossy bg-rose-600 rounded-full px-6 py-2 text-sm font-bold cursor-pointer">${meta.round === 5 ? 'ផ្កាប់លាក់ទុក (Hide for R6)' : 'បោះចោល / ផ្កាប់ (Fold)'}</button>`;
+          ${canB ? '<button data-action="act-beat" class="btn-glossy bg-emerald-500 text-emerald-950 rounded-full px-6 py-1.5 text-sm font-extrabold cursor-pointer">ស៊ី / កាត់ (Beat)</button>' : ''}
+          <button data-action="act-fold" class="btn-glossy bg-rose-600 rounded-full px-6 py-1.5 text-sm font-bold cursor-pointer">${meta.round === 5 ? 'ផ្កាប់លាក់ទុក (Hide for R6)' : 'បោះចោល / ផ្កាប់ (Fold)'}</button>`;
       }
     }
 
-    // 12. DELEGATED EVENT HANDLERS (ZERO INLINE ONCLICK)
+    // 13. DELEGATED EVENT HANDLERS
     document.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
@@ -2257,18 +2642,21 @@
       if (act === 'open-profile') { openModal('modal-profile'); return; }
       if (act === 'open-shop') { openModal('modal-shop'); return; }
       if (act === 'open-wheel') { openModal('modal-wheel'); return; }
+      if (act === 'spin-wheel') { await triggerSpin(); return; }
+      if (act === 'claim-ad') { await claimAdReward(btn.dataset.kind || 'std'); return; }
       if (act === 'open-support') { openModal('modal-support'); return; }
       if (act === 'open-settings') { openModal('modal-settings'); return; }
       if (act === 'open-chat') { openModal('modal-chat'); return; }
       if (act === 'coming-soon') { toast('ហ្គេមនេះនឹងមកដល់ឆាប់ៗ!'); return; }
+      if (act === 'copy-app-id') { copyText(profile.appId || 'offline', 'App ID copied!'); return; }
+      if (act === 'copy-room-id') { copyText(activeRoomId || '', 'Room ID copied!'); return; }
       if (act === 'toggle-sound') {
         soundOn = !soundOn;
         document.querySelectorAll('.btn-sound-toggle').forEach((b) => { b.textContent = soundOn ? '🔊 សំឡេង' : '🔇 បិទ'; });
         return;
       }
       if (act === 'open-rules') {
-        const list = document.getElementById('rules-log-list');
-        list.innerHTML = localLogs.length
+        document.getElementById('rules-log-list').innerHTML = localLogs.length
           ? localLogs.map((l) => `<div>• ${escHtml(l.msg)}</div>`).join('')
           : '<div class="text-slate-400">មិនទាន់មានកំណត់ត្រាទេ...</div>';
         openModal('modal-rules');
@@ -2282,12 +2670,8 @@
       if (act === 'reset-password') {
         const email = document.getElementById('auth-id-input').value.trim();
         if (!fb || !email.includes('@')) return showAuthError('សូមបញ្ចូល Email ពិតប្រាកដដើម្បីកំណត់ពាក្យសម្ងាត់ឡើងវិញ!');
-        try {
-          await fb.sendPasswordResetEmail(fb.auth, email);
-          toast('បានផ្ញើ Email កំណត់ពាក្យសម្ងាត់ឡើងវិញ!');
-        } catch (err) {
-          showAuthError(friendlyAuthError(err));
-        }
+        try { await fb.sendPasswordResetEmail(fb.auth, email); toast('បានផ្ញើ Email កំណត់ពាក្យសម្ងាត់ឡើងវិញ!'); }
+        catch (err) { showAuthError(friendlyAuthError(err)); }
         return;
       }
       if (act === 'logout') {
@@ -2297,16 +2681,8 @@
         toast('បានចាកចេញពីគណនី!');
         return;
       }
-      if (act === 'play-offline' || act === 'play-offline-from-auth') {
-        closeAllModals();
-        startOfflineMatch();
-        return;
-      }
-      if (act === 'open-stakes') {
-        renderStakes();
-        showScreen('stakes');
-        return;
-      }
+      if (act === 'play-offline' || act === 'play-offline-from-auth') { closeAllModals(); startOfflineMatch(); return; }
+      if (act === 'open-stakes') { renderStakes(); showScreen('stakes'); return; }
       if (act === 'pick-stake') {
         currentStake = Number(btn.dataset.stake) || 100;
         if (!currentUser) { syncAuthUI(); openModal('modal-auth'); return; }
@@ -2348,6 +2724,7 @@
       if (act === 'confirm-create-room') { await createOnlineRoom(); return; }
       if (act === 'confirm-join-room') { await joinOnlineRoom(); return; }
       if (act === 'add-bot') { await hostAddBot(); return; }
+      if (act === 'remove-bot') { await hostRemoveBot(); return; }
       if (act === 'host-start' || act === 'play-again') {
         if (mode === 'online') await hostStartMatch();
         else startOfflineMatch();
@@ -2363,8 +2740,7 @@
       if (act === 'preset-us') { document.getElementById('settings-db-url').value = US_RTDB_URL; return; }
       if (act === 'preset-sg') { document.getElementById('settings-db-url').value = SG_RTDB_URL; return; }
       if (act === 'save-reconnect') {
-        const u = document.getElementById('settings-db-url').value.trim();
-        localStorage.setItem('ckk_rtdb_url_v2', u);
+        localStorage.setItem('ckk_rtdb_url_v2', document.getElementById('settings-db-url').value.trim());
         window.location.reload();
         return;
       }
@@ -2377,27 +2753,10 @@
         return;
       }
       if (act === 'copy-server-link') {
-        const u = `${window.location.origin}${window.location.pathname}?db=${encodeURIComponent(document.getElementById('settings-db-url').value.trim())}`;
-        copyText(u, 'Server link copied!');
+        copyText(`${window.location.origin}${window.location.pathname}?db=${encodeURIComponent(document.getElementById('settings-db-url').value.trim())}`, 'Server link copied!');
         return;
       }
       if (act === 'copy-rtdb-rules') { copyText(RTDB_RULES_JSON, 'RTDB Rules JSON copied!'); return; }
-      if (act === 'spin-wheel') {
-        const prizes = [200, 500, 1000, 300, 1500, 400];
-        const idx = Math.floor(Math.random() * prizes.length);
-        wheelAngle += 1440 + idx * 60;
-        document.getElementById('wheel-disc').style.transform = `rotate(${wheelAngle}deg)`;
-        setTimeout(() => {
-          const prize = prizes[idx];
-          saveCoins(prize, 0);
-          SFX.win();
-          document.getElementById('wheel-result').textContent = `🎉 ឈ្នះ +${fmtCoins(prize)} កាក់!`;
-        }, 2200);
-        return;
-      }
-      if (act === 'claim-ad-1k') { saveCoins(1000, 0); SFX.win(); toast('+1,000 កាក់!'); return; }
-      if (act === 'claim-ad-2k') { saveCoins(2000, 0); SFX.win(); toast('+2,000 កាក់!'); return; }
-      if (act === 'claim-gem-5k') { saveCoins(5000, 0); SFX.win(); toast('+5,000 កាក់!'); return; }
       if (act === 'quick-emoji') {
         const em = btn.dataset.emoji || '👍';
         const box = document.getElementById('chat-messages');
@@ -2435,7 +2794,6 @@
       }
     });
 
-    // Forms & Inputs
     document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
     document.getElementById('chk-test-kup').addEventListener('change', (e) => { offlineTestKup = Boolean(e.target.checked); });
     document.getElementById('chat-form').addEventListener('submit', (e) => {
@@ -2449,7 +2807,13 @@
       input.value = '';
     });
 
-    // 13. BOOTSTRAP STATIC SVGs & START
+    // Live countdown ticker for Spin Wheel
+    setInterval(() => {
+      const m = document.getElementById('modal-wheel');
+      if (m && !m.classList.contains('hidden')) updateSpinWheelUI();
+    }, 1000);
+
+    // 14. BOOTSTRAP
     function bootstrap() {
       document.getElementById('lobby-coin-icon').innerHTML = coinSVG();
       document.getElementById('lobby-gem-icon').innerHTML = gemSVG();
@@ -2457,6 +2821,7 @@
       document.getElementById('lobby-art-tienlen').innerHTML = lobbyArtSVG(['KH', 'QD']);
       document.getElementById('lobby-art-siku').innerHTML = lobbyArtSVG(['9C', '3H']);
       document.getElementById('table-watermark-crown').innerHTML = crownSVG();
+      document.getElementById('wheel-svg-host').innerHTML = buildSpinWheelSVG();
 
       const picker = document.getElementById('auth-avatar-picker');
       picker.innerHTML = [0, 1, 2, 3, 4, 5].map((i) => `
@@ -2469,6 +2834,7 @@
       });
 
       updateProfileUI();
+      updateSpinWheelUI();
       renderStakes();
       initFirebase();
     }
