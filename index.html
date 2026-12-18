@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kwan Card Play — បៀរកាតេ (Catte)</title>
+  <title>Kwan Card Play v2.0 — បៀរកាតេ (Catte)</title>
   <style>
     :root {
       --bg-deep: #072a1f;
@@ -1492,7 +1492,7 @@
   <div id="modal-auth" class="modal-backdrop open">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">KWAN CARD PLAY</h3>
+        <h3 class="modal-title">KWAN CARD PLAY v2.0</h3>
         <button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button>
       </div>
 
@@ -1689,7 +1689,7 @@
       </div>
       <div id="rules-body-rules" style="font-size:13px;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
         <p>• <b>លំដាប់តម្លៃ៖</b> A &gt; K &gt; Q &gt; J &gt; 10 &gt; 9 &gt; 8 &gt; 7 &gt; 6 &gt; 5 &gt; 4 &gt; 3 &gt; 2 (គិតទឹកដូចគ្នា ♣ ♦ ♥ ♠)។</p>
-        <p>• <b>វគ្គទី ១ (ជុំ ១–៤ — យកទុង)៖</b> អ្នកនាំមុខចេញផ្ងារ ១ សន្លឹក (ហាមផ្កាប់!)។ អ្នកបន្ទាប់អាច <b>កាប់/ស៊ី</b> (ទឹកដូច ធំជាង) ឬ <b>ផ្កាប់/ធីប</b>។ គ្មានឈ្នះសោះ = <b>ទីវ (ងាប់)</b>។ ឈ្នះទាំង ៤ ជុំ = <b>លើយ (ឈ្នះដាច់)</b>។</p>
+        <p>• <b>វគ្គទី ១ (ជុំ ១–៤ — យកទុង)៖</b> អ្នកនាំមុខចេញផ្ងារ ១ សន្លឹក (ហាមផ្កាប់!)។ អ្នកមិនទាន់បានទុង (0) បើមានបៀរស៊ី <b>ត្រូវតែស៊ី/កាប់ ហាមផ្កាប់ដាច់ខាត!</b>។ គ្មានឈ្នះសោះ = <b>ទីវ (ងាប់)</b>។ ឈ្នះទាំង ៤ ជុំ = <b>លើយ (សង ២ ដង 2× កាក់)</b>។</p>
         <p>• <b>វគ្គទី ២ — ជុំទី ៥ (គប់ / Mandatory Beat)៖</b> អ្នកឈ្នះជុំ ៤ ចេញផ្ងារមុនគេ។ អ្នកនៅរស់បើមានទឹកដូច ធំជាង <b>ត្រូវតែគប់ / គប់ត</b> (ហាមផ្កាប់!)។ បើគ្មាន ជ្រើស ១ សន្លឹក <b>✓ បង្ហាញជុំ 6</b> និងផ្កាប់ ១ សន្លឹក។</p>
         <p>• <b>វគ្គទី ២ — ជុំទី ៦ (ឡង 2× Penalty)៖</b> អ្នកកាន់បៀរធំបំផុតជុំ ៥ បើកសន្លឹកទី ៦ មុនគេ (ហាមផ្កាប់ទាំងអស់គ្នា!)។ បើអ្នកគប់ចុងក្រោយចាញ់អ្នកដែលត្រូវបានគេគប់ក្នុងជុំ ៥ → <b>🔥 ឡង! សង ២ ដង (2× កាក់)!</b></p>
         <p>• <b>ឈ្នះពិសេស៖</b> ការ៉េ (4 of a kind), ទឹកដូចគ្នាទាំង ៦ (Flush), តូចជាង ៦ ទាំងអស់ (2–5 គ្មានអាត់)។</p>
@@ -2912,7 +2912,7 @@
         }
         renderTable();
         if (instantWinner) {
-          finishMatch(instantWinner, instantReason, false, "");
+          finishMatch(instantWinner, instantReason, false, "", false);
           return;
         }
         scheduleOfflineBotIfNeeded();
@@ -2946,7 +2946,7 @@
         closeModal("modal-winner");
         SFX.deal();
         if (instantWinner) {
-          await finishMatch(instantWinner, instantReason, false, "");
+          await finishMatch(instantWinner, instantReason, false, "", false);
         }
       } catch (err) {
         showTableError("Deal failed: " + (err.message || err));
@@ -2964,6 +2964,16 @@
 
       const isLeader = getLeaderState(meta, uid);
       if (isLeader && action === "fold") return; // Leaders can NEVER fold
+
+      // STRICT RULE: 0 ទុង in Rounds 1-4 MUST beat if a beating card exists
+      const seatTung = Number(roomData.seats?.[uid]?.tung || 0);
+      const beatsInMove = !isLeader ? getBeatingCards(hand, meta.highestCard) : [];
+      if (meta.phase === "r1_4" && !isLeader && seatTung === 0 && beatsInMove.length > 0 && action === "fold") {
+        toast("មិនទាន់បានទុង! ត្រូវតែស៊ី/កាប់ ហាមផ្កាប់!", true);
+        SFX.err();
+        return;
+      }
+
       if (meta.phase === "r6" && action !== "reveal") action = "reveal";
 
       let remaining = [...hand];
@@ -3151,7 +3161,7 @@
 
           if (r === 4 && survivors.length === 1) {
             if (seats[winnerUid]) seats[winnerUid].tung = nextTung;
-            await finishMatch(winnerUid, "លើយ! (ឈ្នះដាច់ទាំង ៤ ជុំ)", false, "");
+            await finishMatch(winnerUid, "លើយ! (ឈ្នះដាច់ទាំង ៤ ជុំ)", false, "", true);
             return;
           }
 
@@ -3244,14 +3254,14 @@
           const victims = toList(meta.r5Victims);
           const isLong = Boolean(lastKop && lastKop !== winnerUid && victims.includes(winnerUid));
           const reason = isLong ? "🔥 ឡង! សង ២ ដង (2× កាក់)!" : "ឈ្នះវគ្គផ្តាច់ព្រ័ត្រ (ជុំទី ៦)";
-          await finishMatch(winnerUid, reason, isLong, isLong ? lastKop : "");
+          await finishMatch(winnerUid, reason, isLong, isLong ? lastKop : "", false);
         }
       } finally {
         isAdvancing = false;
       }
     }
 
-    async function finishMatch(winnerUid, reason, isLong, longLoserUid) {
+    async function finishMatch(winnerUid, reason, isLong, longLoserUid, isLoy = false) {
       if (!roomData) return;
       const meta = safeObj(roomData.meta);
       const stake = Number(meta.stake || 100);
@@ -3260,12 +3270,12 @@
       let pot = 0;
       for (const s of Object.values(seats)) {
         if (!s || !s.uid || s.uid === winnerUid) continue;
-        const pay = isLong && s.uid === longLoserUid ? stake * 2 : stake;
+        const pay = (isLoy || (isLong && s.uid === longLoserUid)) ? stake * 2 : stake;
         deltas[s.uid] = -pay;
         pot += pay;
       }
       deltas[winnerUid] = pot;
-      const settlement = { winnerUid, reason, isLong, longLoserUid, deltas };
+      const settlement = { winnerUid, reason, isLong, isLoy, longLoserUid, deltas };
 
       if (mode === "offline") {
         meta.phase = "ended";
@@ -3273,7 +3283,7 @@
         meta.settlement = settlement;
         const myDelta = Number(deltas[currentUser.uid] || 0);
         addCoinsGems(myDelta, 0);
-        if (isLong) SFX.long();
+        if (isLong || isLoy) SFX.long();
         else SFX.win();
         renderTable();
         showWinnerModal(settlement);
@@ -3288,7 +3298,7 @@
         }),
         8000
       );
-      if (isLong) SFX.long();
+      if (isLong || isLoy) SFX.long();
       else SFX.win();
     }
 
@@ -3299,8 +3309,13 @@
       const sub = document.getElementById("winner-sub");
       const payouts = document.getElementById("winner-payouts");
       if (!card || !settlement) return;
-      card.classList.toggle("winner-card-long", Boolean(settlement.isLong));
-      title.textContent = settlement.isLong ? "🔥 ឡង! សង ២ ដង (2× កាក់)!" : "🏆 អ្នកឈ្នះ!";
+      const isDouble = Boolean(settlement.isLong || settlement.isLoy);
+      card.classList.toggle("winner-card-long", isDouble);
+      title.textContent = settlement.isLoy
+        ? "🔥 លើយ! សង ២ ដង (2× កាក់)!"
+        : settlement.isLong
+        ? "🔥 ឡង! សង ២ ដង (2× កាក់)!"
+        : "🏆 អ្នកឈ្នះ!";
       name.textContent = roomData?.seats?.[settlement.winnerUid]?.name || "Winner";
       sub.textContent = settlement.reason || "";
       payouts.innerHTML = Object.entries(safeObj(settlement.deltas))
@@ -3359,6 +3374,7 @@
       // Trigger local auto-timeout safely with 1.5s hysteresis
       if (meta.turnUid === myUid && myHand.length > 0 && roomData.seats?.[myUid]?.handAck === meta.dealId && deadline > 0 && now > deadline + 1500) {
         const isLeader = getLeaderState(meta, myUid);
+        const myTung = Number(roomData.seats?.[myUid]?.tung || 0);
         if (meta.phase === "r6") {
           executeMove(myUid, "reveal", myHand[0]);
         } else if (isLeader) {
@@ -3366,6 +3382,7 @@
         } else {
           const beats = getBeatingCards(myHand, meta.highestCard);
           if (beats.length && meta.phase === "r5") executeMove(myUid, "kup", beats[0]);
+          else if (beats.length && meta.phase === "r1_4" && myTung === 0) executeMove(myUid, "beat", beats[0]);
           else executeMove(myUid, meta.phase === "r5" ? "hide" : "fold", myHand[0], myHand[0]);
         }
       }
@@ -3517,7 +3534,12 @@
       const isLeader = getLeaderState(meta, myUid);
       const beats = isMyTurn && !isLeader ? getBeatingCards(myHand, meta.highestCard) : [];
       const mustKup = isMyTurn && meta.phase === "r5" && !isLeader && beats.length > 0;
+      const mustBeatNoTung = isMyTurn && meta.phase === "r1_4" && !isLeader && myTung === 0 && beats.length > 0;
       const isR5Pick = isMyTurn && meta.phase === "r5" && !isLeader && beats.length === 0 && myHand.length === 2;
+
+      if (mustBeatNoTung && (!selectedCard || !beats.includes(selectedCard))) {
+        selectedCard = beats[0];
+      }
 
       const statusEl = document.getElementById("turn-status-pill");
       if (meta.phase === "waiting") {
@@ -3528,6 +3550,7 @@
         statusEl.className = "turn-status-pill my-turn";
         if (meta.phase === "r6") statusEl.textContent = `វេនអ្នក! បើកសន្លឹកទី ៦ • ${left}s`;
         else if (mustKup) statusEl.textContent = `វេនអ្នក! ត្រូវតែ គប់! • ${left}s`;
+        else if (mustBeatNoTung) statusEl.textContent = `⚠️ មិនទាន់បានទុង! ត្រូវតែស៊ី/កាប់ ហាមផ្កាប់ • ${left}s`;
         else if (isR5Pick) statusEl.textContent = `ជុំ 5: ជ្រើស ១ សន្លឹក បង្ហាញជុំ 6 • ${left}s`;
         else if (isLeader) statusEl.textContent = `វេនអ្នក! ចេញផ្ងារ ១ សន្លឹក • ${left}s`;
         else statusEl.textContent = `វេនអ្នក! កាប់/ស៊ី ឬ ផ្កាប់ • ${left}s`;
@@ -3564,7 +3587,7 @@
             if (mustKup && canBeat) {
               cls += " must-kup";
               tag = `<div class="card-corner-tag tag-kup">គប់!</div>`;
-            } else if (mustKup && !canBeat) {
+            } else if ((mustKup || mustBeatNoTung) && !canBeat) {
               cls += " dimmed";
             } else if (canBeat && isMyTurn && !isLeader) {
               cls += " can-beat";
@@ -3590,6 +3613,9 @@
       } else if (mustKup) {
         const canSel = selectedCard && beats.includes(selectedCard);
         actBar.innerHTML = `<button class="btn btn-gold" data-action="play-kup" ${canSel ? "" : "disabled"}>🔥 គប់! (Mandatory Beat)</button>`;
+      } else if (mustBeatNoTung) {
+        const canSelBeat = selectedCard && beats.includes(selectedCard);
+        actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-beat" ${canSelBeat ? "" : "disabled"}>កាប់/ស៊ី (Beat)</button>`;
       } else {
         const canSelBeat = selectedCard && beats.includes(selectedCard);
         actBar.innerHTML = `
@@ -3700,12 +3726,18 @@
         const meta = safeObj(roomData?.meta);
         const isLeader = getLeaderState(meta, currentUser.uid);
         const beats = !isLeader ? getBeatingCards(myHand, meta.highestCard) : [];
+        const myTung = Number(roomData?.seats?.[currentUser.uid]?.tung || 0);
         const mustKup = meta.phase === "r5" && !isLeader && beats.length > 0;
+        const mustBeatNoTung = meta.phase === "r1_4" && !isLeader && myTung === 0 && beats.length > 0;
         const isR5Pick = meta.phase === "r5" && !isLeader && beats.length === 0 && myHand.length === 2;
         if (isR5Pick) {
           r5ShowCard = code;
         } else if (mustKup && !beats.includes(code)) {
           toast("ត្រូវតែជ្រើសបៀរ គប់! (ទឹកដូច ធំជាង)", true);
+          SFX.err();
+          return;
+        } else if (mustBeatNoTung && !beats.includes(code)) {
+          toast("មិនទាន់បានទុង! រើសបានតែសន្លឹកទឹកដូច និងធំជាងដើម្បីស៊ី!", true);
           SFX.err();
           return;
         } else {
