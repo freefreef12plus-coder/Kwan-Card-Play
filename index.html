@@ -3,180 +3,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kwan Card Play v2.1 — បៀរកាតេ (Catte)</title>
+  <title>Kwan Card Play v2.2 — បៀរកាតេ (Catte)</title>
   <style>
     :root {
       --bg-deep: #072a1f;
       --bg-felt: #0d5c3d;
-      --bg-felt-bright: #147a52;
       --gold: #facc15;
-      --gold-dark: #ca8a04;
       --emerald: #10b981;
       --crimson: #ef4444;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body {
-      width: 100%; height: 100%; min-height: 100dvh;
-      background: #072a1f; color: var(--text-main);
-      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Siemreap', system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-    }
+    html, body { width: 100%; height: 100%; min-height: 100dvh; background: #072a1f; color: var(--text-main); font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Siemreap', system-ui, sans-serif; overflow: hidden; }
     button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
-
     .screen { position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
-    .felt-bg {
-      background:
-        radial-gradient(circle at 50% 35%, rgba(20, 122, 82, 0.55) 0%, rgba(7, 42, 31, 0.98) 78%),
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 10px),
-        #072a1f;
-    }
+    .felt-bg { background: radial-gradient(circle at 50% 35%, rgba(20, 122, 82, 0.55) 0%, rgba(7, 42, 31, 0.98) 78%), #072a1f; }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 14px; padding: 10px 16px; font-weight: 700; font-size: 14px;
-      cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease; color: #fff; background: #1e293b;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 14px; padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; color: #fff; background: #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
     .btn:active { transform: scale(0.95); }
     .btn:disabled { opacity: 0.45; pointer-events: none; }
-    .btn-gold { background: linear-gradient(180deg, #fde047 0%, #eab308 60%, #ca8a04 100%); color: #1e1b0a; }
-    .btn-emerald { background: linear-gradient(180deg, #34d399 0%, #10b981 60%, #059669 100%); color: #042f2e; }
-    .btn-crimson { background: linear-gradient(180deg, #fb7185 0%, #e11d48 60%, #be123c 100%); color: #fff; }
-    .btn-dark { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.16); color: #e2e8f0; }
+    .btn-gold { background: linear-gradient(180deg, #fde047, #ca8a04); color: #1e1b0a; }
+    .btn-emerald { background: linear-gradient(180deg, #34d399, #059669); color: #042f2e; }
+    .btn-crimson { background: linear-gradient(180deg, #fb7185, #be123c); color: #fff; }
+    .btn-dark { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; }
     .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 18px; }
-    .btn-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(30, 41, 59, 0.9); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .btn-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(30,41,59,0.9); color: #fff; font-size: 16px; cursor: pointer; }
 
-    /* Lobby */
-    .lobby-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 10px; flex-wrap: wrap; z-index: 5; }
-    .profile-chip { display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 999px; padding: 5px 14px 5px 6px; cursor: pointer; }
+    .lobby-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
+    .profile-chip { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.38); border: 1px solid rgba(250,204,21,0.35); border-radius: 999px; padding: 5px 14px 5px 6px; cursor: pointer; }
     .profile-avatar { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); overflow: hidden; background: #fef3c7; flex-shrink: 0; }
     .currency-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill-currency { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 999px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
-    .lobby-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 16px; gap: 18px; overflow-y: auto; }
-    .logo-title { font-size: clamp(26px, 4.5vw, 44px); font-weight: 900; letter-spacing: 1px; text-align: center; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.65); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    .mode-grid { display: grid; grid-template-columns: repeat(3, minmax(120px, 195px)); gap: 16px; width: 100%; max-width: 640px; justify-content: center; }
-    .mode-card { background: linear-gradient(160deg, rgba(16, 122, 78, 0.85), rgba(6, 54, 34, 0.95)); border: 2px solid rgba(74, 222, 128, 0.4); border-radius: 22px; padding: 20px 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+    .pill-currency { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.45); border: 1px solid rgba(250,204,21,0.45); border-radius: 999px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
+    .lobby-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 16px; gap: 18px; }
+    .logo-title { font-size: clamp(26px, 4.5vw, 44px); font-weight: 900; display: flex; gap: 10px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, minmax(110px, 195px)); gap: 14px; width: 100%; max-width: 640px; }
+    .mode-card { background: linear-gradient(160deg, rgba(16,122,78,0.85), rgba(6,54,34,0.95)); border: 2px solid rgba(74,222,128,0.4); border-radius: 22px; padding: 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
     .mode-card-primary { border-color: var(--gold); }
-    .mode-title-km { font-size: 24px; font-weight: 900; color: var(--gold); }
+    .mode-title-km { font-size: 22px; font-weight: 900; color: var(--gold); }
     .mode-title-en { font-size: 12px; font-weight: 800; color: #a7f3d0; }
     .lobby-actions-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    .lobby-bottom { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; gap: 10px; }
-    .ping-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
+    .lobby-bottom { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
+    .ping-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.48); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
-    .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .dot.online { background: #22c55e; }
 
-    /* Stakes & Rooms */
-    .sub-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; gap: 10px; background: rgba(0, 0, 0, 0.25); border-bottom: 1px solid rgba(255, 255, 255, 0.1); flex-wrap: wrap; }
+    .sub-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; gap: 10px; background: rgba(0,0,0,0.25); flex-wrap: wrap; }
     .stakes-grid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(120px, 240px)); gap: 16px; padding: 24px 16px; align-content: center; justify-content: center; overflow-y: auto; }
-    .stake-card { position: relative; background: linear-gradient(160deg, #0b3a68 0%, #07223f 100%); border: 2px solid var(--gold); border-radius: 18px; padding: 22px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
-    .stake-card.vip-card { background: linear-gradient(160deg, #581c87 0%, #1e1b4b 100%); border-color: #f472b6; }
-    .stake-amount { font-size: 24px; font-weight: 900; color: #fff; }
-    .stake-count { position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.55); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; color: #fde68a; }
+    .stake-card { position: relative; background: linear-gradient(160deg, #0b3a68, #07223f); border: 2px solid var(--gold); border-radius: 18px; padding: 22px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+    .stake-card.vip-card { background: linear-gradient(160deg, #581c87, #1e1b4b); border-color: #f472b6; }
+    .stake-amount { font-size: 22px; font-weight: 900; color: #fff; }
+    .stake-count { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.55); border-radius: 999px; padding: 2px 9px; font-size: 12px; color: #fde68a; }
     .rooms-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 18px; align-content: start; overflow-y: auto; }
-    .room-card { background: linear-gradient(160deg, rgba(64, 39, 20, 0.94), rgba(38, 22, 12, 0.96)); border: 1.5px solid rgba(250, 204, 21, 0.35); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
-    .room-slots { display: flex; gap: 6px; flex-wrap: wrap; }
-    .room-slot { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(250, 204, 21, 0.45); background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; font-size: 14px; color: rgba(255, 255, 255, 0.45); }
+    .room-card { background: linear-gradient(160deg, rgba(64,39,20,0.94), rgba(38,22,12,0.96)); border: 1.5px solid rgba(250,204,21,0.35); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
 
-    /* Table */
     #screen-table { position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 45%, #3d2614 0%, #1d1108 100%); }
-    .table-topbar { flex-shrink: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; background: rgba(0, 0, 0, 0.55); border-bottom: 1px solid rgba(250, 204, 21, 0.25); z-index: 30; }
-    .tb-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .tb-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.16); color: #f8fafc; white-space: nowrap; }
-    .tb-pill-gold { border-color: rgba(250, 204, 21, 0.6); color: var(--gold); }
-    .tb-pill-kup { background: rgba(185, 28, 28, 0.85); border-color: #fca5a5; color: #fef08a; }
-    .tb-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(30, 41, 59, 0.9); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .table-topbar { flex-shrink: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; background: rgba(0,0,0,0.55); border-bottom: 1px solid rgba(250,204,21,0.25); z-index: 30; }
+    .tb-group { display: flex; align-items: center; gap: 6px; }
+    .tb-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.16); color: #f8fafc; white-space: nowrap; }
+    .tb-pill-gold { border-color: rgba(250,204,21,0.6); color: var(--gold); }
+    .tb-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(30,41,59,0.9); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .tb-btn-exit { background: #dc2626; border-color: #fca5a5; }
     .table-arena-wrap { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 10px 12px 6px; min-height: 0; }
-    .oval-table { position: relative; width: min(94vw, 960px); height: min(100%, 420px); border-radius: 999px; background: radial-gradient(circle at 50% 45%, #168055 0%, #0d5c3d 55%, #073824 100%); border: 10px solid #6b4226; box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.25), 0 14px 36px rgba(0, 0, 0, 0.7); }
-    .table-watermark { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0.14; color: #ecfdf5; font-weight: 900; letter-spacing: 2px; font-size: clamp(14px, 2.2vw, 22px); }
+    .oval-table { position: relative; width: min(94vw, 960px); height: min(100%, 420px); border-radius: 999px; background: radial-gradient(circle at 50% 45%, #168055, #0d5c3d 55%, #073824); border: 10px solid #6b4226; box-shadow: 0 14px 36px rgba(0,0,0,0.7); }
+    .table-watermark { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0.14; font-weight: 900; font-size: 20px; }
 
-    .seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 10; min-width: 78px; }
-    .seat-avatar-wrap { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.5); background: #fef3c7; overflow: hidden; }
+    .seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 10; min-width: 82px; }
+    .seat-avatar-wrap { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.5); background: #fef3c7; overflow: hidden; }
     .seat-avatar-wrap.has-tung { border-color: #34d399; }
-    .seat-avatar-wrap.active-turn { border-color: #facc15; box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.75); }
+    .seat-avatar-wrap.active-turn { border-color: #facc15; box-shadow: 0 0 0 4px rgba(250,204,21,0.75); }
     .seat-avatar-wrap.eliminated { filter: grayscale(1) brightness(0.6); border-color: #ef4444; }
-    .seat-name { background: rgba(0, 0, 0, 0.78); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .seat-badges { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
-    .badge-cards { background: #1d4ed8; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 0 6px; }
+    .seat-name { background: rgba(0,0,0,0.78); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .seat-badges { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; justify-content: center; }
     .badge-tung { background: linear-gradient(180deg, #fde047, #d97706); color: #1e1b0a; font-size: 10px; font-weight: 900; border-radius: 999px; padding: 0 6px; }
-    .badge-tung-zero { background: rgba(15, 23, 42, 0.78); color: #94a3b8; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 0 6px; }
-    .badge-elim { background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; border-radius: 6px; padding: 1px 6px; }
-    .badge-stack { background: rgba(88, 28, 135, 0.92); color: #f5d0fe; border: 1px solid #e879f9; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 0 6px; }
-    .seat-timer-pill { position: absolute; top: -4px; right: -10px; min-width: 26px; height: 20px; border-radius: 999px; background: #facc15; color: #1e1b0a; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 5px; border: 1.5px solid #fff; }
-    .seat-timer-pill.urgent { background: #ef4444; color: #fff; }
+    .badge-tung-zero { background: rgba(15,23,42,0.78); color: #94a3b8; font-size: 10px; border-radius: 999px; padding: 0 6px; }
+    .badge-stack { background: rgba(88,28,135,0.92); color: #f5d0fe; border: 1px solid #e879f9; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 0 6px; }
+    .badge-auto { background: #ea580c; color: #fff; font-size: 9px; font-weight: 900; border-radius: 999px; padding: 0 5px; }
+    .badge-wait { background: #0284c7; color: #fff; font-size: 9px; font-weight: 900; border-radius: 999px; padding: 0 5px; }
+    .badge-elim { background: #dc2626; color: #fff; font-size: 9px; font-weight: 900; border-radius: 999px; padding: 0 5px; }
 
-    .table-center-plays { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 12; max-width: 82%; pointer-events: none; }
-    .center-banner { background: rgba(185, 28, 28, 0.9); border: 1.5px solid #facc15; color: #fef08a; font-size: 12px; font-weight: 800; padding: 3px 12px; border-radius: 999px; white-space: nowrap; }
+    .table-center-plays { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 12; pointer-events: none; }
     .center-cards-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .played-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .played-card-box { position: relative; width: 68px; height: 95px; border-radius: 9px; background: #fff; overflow: hidden; }
-    .played-card-box.is-top { box-shadow: 0 0 0 3px #facc15, 0 0 18px rgba(250, 204, 21, 0.85); }
-    .played-card-box.is-beaten { opacity: 0.72; filter: grayscale(0.35); }
-    .played-badge-top { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: #facc15; color: #1e1b0a; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
-    .played-badge-kup { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #fef08a; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; }
-    .played-badge-beaten { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; background: rgba(0, 0, 0, 0.25); }
-    .played-owner { background: rgba(0, 0, 0, 0.78); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .played-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .played-card-box { position: relative; width: 66px; height: 92px; border-radius: 9px; background: #fff; overflow: hidden; }
+    .played-card-box.is-top { box-shadow: 0 0 0 3px #facc15; }
+    .played-badge-top { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #facc15; color: #1e1b0a; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .played-owner { background: rgba(0,0,0,0.78); color: #fff; font-size: 10px; padding: 1px 7px; border-radius: 999px; }
 
-    .waiting-overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(8, 22, 34, 0.92); border: 2px solid var(--gold); border-radius: 20px; padding: 18px 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 25; text-align: center; min-width: 240px; }
+    .waiting-overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(8,22,34,0.92); border: 2px solid var(--gold); border-radius: 20px; padding: 18px 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 25; text-align: center; min-width: 240px; }
 
-    .hand-dock { flex-shrink: 0; background: rgba(0, 0, 0, 0.36); border-top: 1px solid rgba(250, 204, 21, 0.2); padding: 8px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 25; min-height: 196px; justify-content: flex-end; }
-    .table-error-banner { background: rgba(153, 27, 27, 0.95); border: 1px solid #fca5a5; color: #fff; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .dock-status-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .me-info-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.75); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12px; font-weight: 800; }
-    .turn-status-pill { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 4px 14px; font-size: 12px; font-weight: 800; color: #e2e8f0; }
-    .turn-status-pill.my-turn { background: linear-gradient(180deg, #fde047, #eab308); color: #1e1b0a; }
-    .hand-cards-area { display: flex; align-items: flex-end; justify-content: center; min-height: 112px; padding-top: 16px; width: 100%; }
+    .hand-dock { flex-shrink: 0; background: rgba(0,0,0,0.36); border-top: 1px solid rgba(250,204,21,0.2); padding: 8px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 196px; justify-content: flex-end; }
+    .dock-status-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .me-info-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.75); border: 1px solid rgba(250,204,21,0.45); border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12px; font-weight: 800; }
+    .turn-status-pill { background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 4px 14px; font-size: 12px; font-weight: 800; }
+    .hand-cards-area { display: flex; align-items: flex-end; justify-content: center; min-height: 112px; padding-top: 14px; width: 100%; }
     .hand-cards-area.r5-pick-mode { gap: 18px; }
-    .card-wrap { position: relative; width: 72px; height: 100px; border-radius: 9px; background: #fff; cursor: pointer; transition: transform 0.14s ease; margin-left: -14px; flex-shrink: 0; }
+    .card-wrap { position: relative; width: 72px; height: 100px; border-radius: 9px; background: #fff; cursor: pointer; margin-left: -14px; flex-shrink: 0; transition: transform 0.14s ease; }
     .card-wrap:first-child { margin-left: 0; }
-    .hand-cards-area.r5-pick-mode .card-wrap { margin-left: 0; width: 82px; height: 114px; }
     .card-wrap.selected { transform: translateY(-20px) scale(1.06); box-shadow: 0 0 0 3px #facc15; z-index: 20; }
     .card-wrap.can-beat { box-shadow: 0 0 0 2.5px #4ade80; }
-    .card-wrap.must-kup { box-shadow: 0 0 0 3px #facc15; }
     .card-wrap.r5-show-pick { transform: translateY(-10px); box-shadow: 0 0 0 3.5px #34d399; }
     .card-wrap.dimmed { filter: brightness(0.72) saturate(0.75); }
-    .card-corner-tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 999px; white-space: nowrap; border: 1px solid #fff; z-index: 25; pointer-events: none; }
-    .tag-kup { background: #dc2626; color: #fef08a; }
-    .tag-r5-show { background: #10b981; color: #042f2e; }
-    .tag-r5-hide { background: #475569; color: #e2e8f0; }
     .action-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 40px; flex-wrap: wrap; }
 
-    /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 12, 8, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,12,8,0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: linear-gradient(180deg, #0f172a 0%, #0a1020 100%); border: 2px solid var(--gold); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-card { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: linear-gradient(180deg, #0f172a, #0a1020); border: 2px solid var(--gold); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; }
     .modal-title { font-size: 18px; font-weight: 900; color: var(--gold); }
     .field-label { display: block; font-size: 12px; font-weight: 700; color: #fde68a; margin-bottom: 4px; }
-    .field-input { width: 100%; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.2); background: #1e293b; color: #fff; padding: 10px 12px; font-size: 14px; outline: none; }
-    .pw-wrap { position: relative; display: flex; align-items: center; }
-    .pw-wrap .field-input { padding-right: 44px; }
-    .pw-eye { position: absolute; right: 8px; border: none; background: transparent; color: #cbd5e1; font-size: 16px; cursor: pointer; }
-    .tab-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; background: rgba(255, 255, 255, 0.08); padding: 4px; border-radius: 14px; }
-    .tab-btn { border: none; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; background: transparent; color: #cbd5e1; }
+    .field-input { width: 100%; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.2); background: #1e293b; color: #fff; padding: 10px 12px; font-size: 14px; outline: none; }
+    .tab-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: rgba(255,255,255,0.08); padding: 4px; border-radius: 14px; }
+    .tab-btn { border: none; border-radius: 10px; padding: 8px; font-weight: 800; cursor: pointer; background: transparent; color: #cbd5e1; }
     .tab-btn.active { background: var(--gold); color: #1e1b0a; }
-    .avatar-picker { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .avatar-opt { width: 46px; height: 46px; border-radius: 50%; border: 2px solid transparent; background: #fef3c7; overflow: hidden; cursor: pointer; padding: 0; }
-    .avatar-opt.selected { border-color: var(--gold); transform: scale(1.08); }
-    .inline-err { background: rgba(153, 27, 27, 0.65); border: 1px solid #fb7185; color: #ffe4e6; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
-
-    /* Wheel */
-    .wheel-stage { position: relative; width: 280px; height: 280px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
-    .wheel-svg { width: 280px; height: 280px; transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.22, 1); }
-    .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--gold); z-index: 5; }
-    .wheel-spin-center { position: absolute; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--gold); background: #0f172a; color: var(--gold); font-weight: 900; font-size: 14px; cursor: pointer; z-index: 6; }
-
-    .winner-card-long { background: linear-gradient(180deg, #450a0a 0%, #1c0404 100%) !important; border-color: #facc15 !important; }
-    .admin-row { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .admin-row { background: rgba(30,41,59,0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .ledger-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ledger-table th, .ledger-table td { border-bottom: 1px solid rgba(255,255,255,0.12); padding: 8px 6px; text-align: left; }
+    .ledger-table th { color: var(--gold); }
     .req-alert-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 900; }
+    .inline-err { background: rgba(153,27,27,0.65); border: 1px solid #fb7185; color: #ffe4e6; border-radius: 10px; padding: 8px 12px; font-size: 12px; }
 
-    #toast-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 250; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; width: min(92vw, 440px); }
-    .toast-item { background: rgba(15, 23, 42, 0.96); border: 1.5px solid var(--gold); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; text-align: center; }
-    .toast-item.err { background: rgba(153, 27, 27, 0.96); border-color: #fca5a5; }
+    #toast-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 250; display: flex; flex-direction: column; gap: 6px; pointer-events: none; width: min(92vw, 440px); }
+    .toast-item { background: rgba(15,23,42,0.96); border: 1.5px solid var(--gold); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; text-align: center; }
+    .toast-item.err { background: rgba(153,27,27,0.96); border-color: #fca5a5; }
   </style>
 </head>
 <body>
@@ -195,39 +144,19 @@
 
       <div class="currency-bar">
         <div class="pill-currency"><span style="color:#facc15;">●</span><span id="lobby-coins">5,200</span></div>
-        <div class="pill-currency" style="border-color:rgba(244,114,182,0.6);"><span>🎟️</span><span id="lobby-vip-1time">0</span></div>
-        <div class="pill-currency" style="border-color:rgba(192,132,252,0.6);"><span>👑</span><span id="lobby-vip-1day">0</span></div>
-        <button class="btn btn-dark hidden" id="btn-open-admin" data-action="open-admin">
-          🛡️ Admin <span class="req-alert-badge hidden" id="admin-req-badge">0</span>
-        </button>
+        <div class="pill-currency" style="border-color:rgba(244,114,182,0.6);" title="VIP 1-Time Cards"><span>🎟️</span><span id="lobby-vip-1time">0</span></div>
+        <div class="pill-currency" style="border-color:rgba(192,132,252,0.6);" title="VIP 1-Day Pass"><span>👑</span><span id="lobby-vip-1day">0</span></div>
+        <button class="btn btn-dark hidden" id="btn-open-admin" data-action="open-admin">🛡️ Admin <span class="req-alert-badge hidden" id="admin-req-badge">0</span></button>
       </div>
     </header>
 
     <main class="lobby-center">
-      <div class="logo-title">
-        <span style="color:#60a5fa;">KWAN</span>
-        <span style="color:#fb7185;">CARD</span>
-        <span style="color:#facc15;">PLAY</span>
-      </div>
-
+      <div class="logo-title"><span style="color:#60a5fa;">KWAN</span><span style="color:#fb7185;">CARD</span><span style="color:#facc15;">PLAY</span></div>
       <div class="mode-grid">
-        <button class="mode-card mode-card-primary" data-action="open-stakes">
-          <div style="width:68px;height:68px;" id="icon-mode-catte"></div>
-          <div class="mode-title-km">កាតេ</div>
-          <div class="mode-title-en">KA-TE</div>
-        </button>
-        <button class="mode-card" data-action="coming-soon">
-          <div style="width:68px;height:68px;" id="icon-mode-tienlen"></div>
-          <div class="mode-title-km">ទៀនលេន</div>
-          <div class="mode-title-en">TIEN-LEN</div>
-        </button>
-        <button class="mode-card" data-action="coming-soon">
-          <div style="width:68px;height:68px;" id="icon-mode-siku"></div>
-          <div class="mode-title-km">ស៊ីគូ</div>
-          <div class="mode-title-en">SI-KU</div>
-        </button>
+        <button class="mode-card mode-card-primary" data-action="open-stakes"><div style="width:62px;height:62px;" id="icon-mode-catte"></div><div class="mode-title-km">កាតេ</div><div class="mode-title-en">KA-TE</div></button>
+        <button class="mode-card" data-action="coming-soon"><div style="width:62px;height:62px;" id="icon-mode-tienlen"></div><div class="mode-title-km">ទៀនលេន</div><div class="mode-title-en">TIEN-LEN</div></button>
+        <button class="mode-card" data-action="coming-soon"><div style="width:62px;height:62px;" id="icon-mode-siku"></div><div class="mode-title-km">ស៊ីគូ</div><div class="mode-title-en">SI-KU</div></button>
       </div>
-
       <div class="lobby-actions-row">
         <button class="btn btn-dark" data-action="open-spin">🎯 កង់វិល</button>
         <button class="btn btn-emerald" data-action="start-offline">🤖 AI Bot (50 កាក់)</button>
@@ -237,24 +166,17 @@
 
     <footer class="lobby-bottom">
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-gold btn-icon" data-action="open-settings" title="Settings">⚙️</button>
-        <button class="btn btn-dark btn-icon" data-action="open-rules" title="Rules">?</button>
-        <button class="btn btn-dark btn-icon" data-action="open-auth" title="Account">👤</button>
+        <button class="btn btn-gold btn-icon" data-action="open-settings">⚙️</button>
+        <button class="btn btn-dark btn-icon" data-action="open-auth">👤</button>
       </div>
-      <div class="ping-badge">
-        <span class="dot" id="lobby-conn-dot"></span>
-        <span id="lobby-conn-text">Offline Ready</span>
-      </div>
+      <div class="ping-badge"><span class="dot" id="lobby-conn-dot"></span><span id="lobby-conn-text">Offline</span></div>
     </footer>
   </section>
 
   <!-- STAKES -->
   <section id="screen-stakes" class="screen felt-bg hidden">
     <header class="sub-header">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="btn btn-gold btn-icon" data-action="go-lobby">←</button>
-        <div style="font-size:20px;font-weight:900;color:var(--gold);">កាតេ — ជ្រើសរើសកាក់ / VIP Room</div>
-      </div>
+      <div style="display:flex;align-items:center;gap:10px;"><button class="btn btn-gold btn-icon" data-action="go-lobby">←</button><div style="font-size:19px;font-weight:900;color:var(--gold);">កាតេ — ជ្រើសរើសកាក់ / VIP</div></div>
       <button class="btn btn-emerald" data-action="start-offline">🤖 AI (50)</button>
     </header>
     <div class="stakes-grid" id="stakes-grid"></div>
@@ -263,12 +185,8 @@
   <!-- ROOMS -->
   <section id="screen-rooms" class="screen felt-bg hidden">
     <header class="sub-header">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="btn btn-gold btn-icon" data-action="open-stakes">←</button>
-        <div class="tb-pill tb-pill-gold" id="rooms-stake-label">100</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-dark" data-action="refresh-rooms">↻ ស្វែងរក</button>
+      <div style="display:flex;align-items:center;gap:10px;"><button class="btn btn-gold btn-icon" data-action="open-stakes">←</button><div class="tb-pill tb-pill-gold" id="rooms-stake-label">100</div></div>
+      <div style="display:flex;gap:8px;">
         <button class="btn btn-gold" data-action="open-join-room">🔑 ចូល</button>
         <button class="btn btn-emerald" data-action="open-create-room">+ បង្កើត</button>
       </div>
@@ -281,30 +199,27 @@
     <header class="table-topbar">
       <div class="tb-group">
         <button class="tb-btn tb-btn-exit" data-action="leave-table">ចេញ</button>
-        <button class="tb-btn" id="tb-room-id-btn" data-action="copy-room-id">ID: ----</button>
-        <span class="tb-pill" id="tb-mode-badge">OFFLINE</span>
+        <button class="tb-btn" id="tb-room-id-btn">ID: ----</button>
+        <span class="tb-pill" id="tb-mode-badge">ONLINE</span>
       </div>
       <div class="tb-group">
         <span class="tb-pill tb-pill-gold" id="tb-round-pill">ជុំ 0/6</span>
         <span class="tb-pill" id="tb-stake-pill">● 50</span>
       </div>
       <div class="tb-group">
-        <button class="tb-btn" data-action="open-rules">?</button>
+        <button class="tb-btn" data-action="open-ledger">📊 តារាងកាក់</button>
         <button class="tb-btn" data-action="open-settings">⚙️</button>
       </div>
     </header>
 
     <div class="table-arena-wrap">
-      <div class="oval-table" id="oval-table">
-        <div class="table-watermark"><div style="font-size:28px;">👑</div><div>KWAN CARD PLAY</div></div>
+      <div class="oval-table">
+        <div class="table-watermark"><div>👑</div><div>KWAN CARD PLAY</div></div>
         <div id="seats-layer"></div>
-        <div class="table-center-plays">
-          <div class="center-banner hidden" id="center-banner"></div>
-          <div class="center-cards-row" id="center-cards-row"></div>
-        </div>
+        <div class="table-center-plays"><div class="center-cards-row" id="center-cards-row"></div></div>
         <div class="waiting-overlay hidden" id="waiting-overlay">
-          <div style="font-weight:900;color:var(--gold);font-size:16px;">រង់ចាំអ្នកលេង (2–6 នាក់)</div>
-          <div id="waiting-count" style="font-size:13px;color:#cbd5e1;">1/6 នាក់</div>
+          <div style="font-weight:900;color:var(--gold);">រង់ចាំអ្នកលេង (2–6 នាក់)</div>
+          <div id="waiting-count" style="font-size:13px;">1/6 នាក់</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
             <button class="btn btn-dark hidden" id="btn-add-bot" data-action="add-bot">+ AI Bot</button>
             <button class="btn btn-emerald hidden" id="btn-start-match" data-action="start-match">ចាប់ផ្តើម</button>
@@ -315,145 +230,101 @@
     </div>
 
     <footer class="hand-dock">
-      <div class="table-error-banner hidden" id="table-error-banner"><span id="table-error-text"></span></div>
       <div class="dock-status-row">
         <div class="me-info-pill">
           <div id="me-mini-avatar" style="width:24px;height:24px;border-radius:50%;overflow:hidden;background:#fef3c7;"></div>
           <span id="me-mini-name">Guest</span>
-          <span style="color:#facc15;" id="me-mini-coins">● 5,200</span>
+          <span style="color:#facc15;" id="me-mini-coins">● 0</span>
           <span id="me-mini-tung" class="badge-tung-zero">0</span>
         </div>
         <div class="turn-status-pill" id="turn-status-pill">រង់ចាំចាប់ផ្តើម...</div>
+        <button class="btn btn-crimson hidden" id="btn-stop-auto" style="padding:4px 10px;font-size:12px;" data-action="stop-auto-play">🛑 ឈប់ឱ្យ AI លេងជំនួស</button>
       </div>
       <div class="hand-cards-area" id="hand-cards-area"></div>
       <div class="action-bar" id="action-bar"></div>
     </footer>
   </section>
 
+  <!-- MODAL: LEDGER (កាក់សមាជិកទាំងអស់ រួមទាំងអ្នកចាកចេញ) -->
+  <div id="modal-ledger" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">📊 តារាងកាក់សមាជិកក្នុងបន្ទប់</h3>
+        <button class="btn-close" data-action="close-modal" data-target="modal-ledger">✕</button>
+      </div>
+      <table class="ledger-table">
+        <thead><tr><th>ឈ្មោះ</th><th>ស្ថានភាព</th><th>កាក់លើតុ (Stack)</th></tr></thead>
+        <tbody id="ledger-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- MODAL: AUTH -->
   <div id="modal-auth" class="modal-backdrop open">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">KWAN CARD PLAY v2.1</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button>
-      </div>
+      <div class="modal-header"><h3 class="modal-title">KWAN CARD PLAY v2.2</h3><button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button></div>
       <div class="tab-row">
         <button class="tab-btn active" id="auth-tab-login" data-action="auth-mode" data-mode="login">Login</button>
         <button class="tab-btn" id="auth-tab-signup" data-action="auth-mode" data-mode="signup">Sign Up</button>
       </div>
       <div id="auth-error" class="inline-err hidden"></div>
-      <div>
-        <label class="field-label">Email (Admin: maopanha95@gmail.com)</label>
-        <input class="field-input" id="auth-id-input" type="text" placeholder="name@gmail.com">
-      </div>
+      <input class="field-input" id="auth-id-input" type="text" placeholder="Email">
       <div id="auth-signup-fields" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-        <div>
-          <label class="field-label">App ID Handle</label>
-          <input class="field-input" id="auth-handle-input" type="text" placeholder="player01">
-        </div>
-        <div>
-          <label class="field-label">ឈ្មោះបង្ហាញ</label>
-          <input class="field-input" id="auth-name-input" type="text" placeholder="Player 01">
-        </div>
-        <div class="avatar-picker" id="auth-avatar-picker"></div>
+        <input class="field-input" id="auth-handle-input" type="text" placeholder="App ID Handle">
+        <input class="field-input" id="auth-name-input" type="text" placeholder="Display Name">
       </div>
-      <div>
-        <label class="field-label">ពាក្យសម្ងាត់</label>
-        <div class="pw-wrap">
-          <input class="field-input" id="auth-pw-input" type="password" placeholder="••••••">
-          <button class="pw-eye" type="button" data-action="toggle-pw" data-target="auth-pw-input">👁</button>
-        </div>
-      </div>
-      <button class="btn btn-gold" id="auth-submit-btn" data-action="auth-submit">ចូលគណនី (Login)</button>
-      <button class="btn btn-emerald" data-action="start-offline">🤖 លេងជាមួយ AI Bot (50 កាក់)</button>
+      <input class="field-input" id="auth-pw-input" type="password" placeholder="Password">
+      <button class="btn btn-gold" data-action="auth-submit">ចូលគណនី</button>
+      <button class="btn btn-emerald" data-action="start-offline">🤖 លេង AI Bot (50 កាក់)</button>
     </div>
   </div>
 
   <!-- MODAL: REQUEST TO ADMIN -->
   <div id="modal-request" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">📩 ស្នើសុំកាក់ / កាត VIP Room ទៅ Admin</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-request">✕</button>
-      </div>
-      <div>
-        <label class="field-label">ប្រភេទសំណើ</label>
-        <select class="field-input" id="req-type">
-          <option value="coins">សុំបញ្ចូលកាក់ (Coins)</option>
-          <option value="vip1Time">ទិញកាត VIP Room — 1 ដង (1-Time)</option>
-          <option value="vip1Day">ទិញកាត VIP Room — 1 ថ្ងៃ (1-Day)</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label">ចំនួន (កាក់ ឬ ចំនួនកាត)</label>
-        <input class="field-input" id="req-amount" type="number" min="1" value="1000">
-      </div>
-      <div>
-        <label class="field-label">កំណត់ចំណាំ (ឧ. លេខវេរ / ឈ្មោះ)</label>
-        <input class="field-input" id="req-note" type="text" placeholder="Optional note">
-      </div>
-      <button class="btn btn-gold" data-action="submit-request">ផ្ញើសំណើទៅ Admin</button>
-      <div id="my-requests-list" class="admin-row" style="max-height:160px;overflow-y:auto;"></div>
+      <div class="modal-header"><h3 class="modal-title">📩 ស្នើសុំកាក់ / កាត VIP ទៅ Admin</h3><button class="btn-close" data-action="close-modal" data-target="modal-request">✕</button></div>
+      <select class="field-input" id="req-type">
+        <option value="coins">សុំបញ្ចូលកាក់ (Coins)</option>
+        <option value="vip1Time">ទិញកាត VIP — 1 ដង (1-Time)</option>
+        <option value="vip1Day">ទិញកាត VIP — 1 ថ្ងៃ (1-Day)</option>
+      </select>
+      <input class="field-input" id="req-amount" type="number" min="1" value="1">
+      <input class="field-input" id="req-note" type="text" placeholder="កំណត់ចំណាំ (Optional)">
+      <button class="btn btn-gold" data-action="submit-request">ផ្ញើសំណើ</button>
+      <div id="my-requests-list" class="admin-row" style="max-height:150px;overflow-y:auto;"></div>
     </div>
   </div>
 
-  <!-- MODAL: ADMIN DASHBOARD -->
+  <!-- MODAL: ADMIN -->
   <div id="modal-admin" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">🛡️ Admin Control Panel</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-admin">✕</button>
-      </div>
+      <div class="modal-header"><h3 class="modal-title">🛡️ Admin Dashboard</h3><button class="btn-close" data-action="close-modal" data-target="modal-admin">✕</button></div>
       <div class="tab-row">
-        <button class="tab-btn active" id="admin-tab-req" data-action="admin-tab" data-tab="req">សំណើ (Requests)</button>
-        <button class="tab-btn" id="admin-tab-users" data-action="admin-tab" data-tab="users">សមាជិក (Users)</button>
+        <button class="tab-btn active" id="admin-tab-req" data-action="admin-tab" data-tab="req">សំណើ</button>
+        <button class="tab-btn" id="admin-tab-users" data-action="admin-tab" data-tab="users">សមាជិក</button>
       </div>
-      <div id="admin-body-req" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
-      <div id="admin-body-users" class="hidden" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
+      <div id="admin-body-req" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;"></div>
+      <div id="admin-body-users" class="hidden" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;"></div>
     </div>
   </div>
 
-  <!-- MODAL: CREATE ROOM (NORMAL + VIP TABLE STACK) -->
+  <!-- MODAL: CREATE ROOM -->
   <div id="modal-create-room" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">+ បង្កើតបន្ទប់</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-create-room">✕</button>
-      </div>
-      <div>
-        <label class="field-label">ប្រភេទបន្ទប់</label>
-        <select class="field-input" id="create-is-vip">
-          <option value="0">បន្ទប់ធម្មតា (Normal)</option>
-          <option value="1">👑 VIP Room (កំណត់កាក់មុខតុស្មើគ្នា)</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label">កាក់ភ្នាល់ / ក្នុង ១ ជុំ (Stake)</label>
-        <select class="field-input" id="create-stake">
-          <option value="100">100</option>
-          <option value="200">200</option>
-          <option value="500">500</option>
-          <option value="1000">1,000</option>
-          <option value="2000">2,000</option>
-          <option value="3000">3,000</option>
-        </select>
-      </div>
+      <div class="modal-header"><h3 class="modal-title">+ បង្កើតបន្ទប់</h3><button class="btn-close" data-action="close-modal" data-target="modal-create-room">✕</button></div>
+      <select class="field-input" id="create-is-vip">
+        <option value="0">បន្ទប់ធម្មតា (Normal)</option>
+        <option value="1">👑 VIP Room (កំណត់កាក់លើតុស្មើគ្នា)</option>
+      </select>
+      <select class="field-input" id="create-stake">
+        <option value="100">Stake: 100</option><option value="200">Stake: 200</option><option value="500">Stake: 500</option>
+        <option value="1000">Stake: 1,000</option><option value="2000">Stake: 2,000</option><option value="3000">Stake: 3,000</option>
+      </select>
       <div id="create-vip-stack-wrap" class="hidden">
-        <label class="field-label">កាក់មុខតុ VIP អ្នកលេងម្នាក់ៗ (Table Stack — ដាច់ដោយឡែកពីកាក់ក្រៅ)</label>
+        <label class="field-label">កាក់មុខតុ VIP សម្រាប់អ្នកលេងម្នាក់ៗ</label>
         <input class="field-input" id="create-vip-stack" type="number" min="100" value="1000">
       </div>
-      <div>
-        <label class="field-label">ពេលវេលា (Timer)</label>
-        <select class="field-input" id="create-timer">
-          <option value="15">15s</option>
-          <option value="20" selected>20s</option>
-          <option value="30">30s</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label">ពាក្យសម្ងាត់បន្ទប់</label>
-        <input class="field-input" id="create-pw" type="password" placeholder="Optional">
-      </div>
+      <input class="field-input" id="create-pw" type="password" placeholder="Password (Optional)">
       <div id="create-room-err" class="inline-err hidden"></div>
       <button class="btn btn-emerald" data-action="submit-create-room">បង្កើតបន្ទប់</button>
     </div>
@@ -462,96 +333,53 @@
   <!-- MODAL: JOIN ROOM -->
   <div id="modal-join-room" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">🔑 ចូលបន្ទប់</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-join-room">✕</button>
-      </div>
+      <div class="modal-header"><h3 class="modal-title">🔑 ចូលបន្ទប់</h3><button class="btn-close" data-action="close-modal" data-target="modal-join-room">✕</button></div>
       <input class="field-input" id="join-room-id" type="text" placeholder="Room ID">
-      <input class="field-input" id="join-room-pw" type="password" placeholder="Password (if any)">
-      <div id="join-room-err" class="inline-err hidden"></div>
+      <input class="field-input" id="join-room-pw" type="password" placeholder="Password">
       <button class="btn btn-gold" data-action="submit-join-room">ចូលលេង</button>
-    </div>
-  </div>
-
-  <!-- MODAL: SPIN WHEEL -->
-  <div id="modal-spin" class="modal-backdrop">
-    <div class="modal-card" style="text-align:center;">
-      <div class="modal-header">
-        <h3 class="modal-title">🎯 កង់វិល (១ ដង/ថ្ងៃ • Max 200 • 10th Big)</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-spin">✕</button>
-      </div>
-      <div class="wheel-stage">
-        <div class="wheel-pointer"></div>
-        <svg id="wheel-svg" class="wheel-svg" viewBox="0 0 320 320"></svg>
-        <button id="btn-spin-center" class="wheel-spin-center" data-action="do-spin">SPIN</button>
-      </div>
-      <div id="spin-status-text" style="font-weight:800;font-size:13px;color:#fde68a;"></div>
-      <button class="btn btn-gold" id="btn-spin-action" data-action="do-spin">បង្វិល</button>
-    </div>
-  </div>
-
-  <!-- MODAL: SETTINGS -->
-  <div id="modal-settings" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">⚙️ Settings</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-settings">✕</button>
-      </div>
-      <input class="field-input" id="settings-db-url" type="text">
-      <div id="settings-conn-status" style="font-size:13px;font-weight:700;"></div>
-      <button class="btn btn-emerald" data-action="save-reconnect">Save & Reconnect</button>
-      <button class="btn btn-crimson" data-action="sign-out">ចាកចេញ (Sign Out)</button>
-    </div>
-  </div>
-
-  <!-- MODAL: RULES -->
-  <div id="modal-rules" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">📜 ក្បួនបៀរកាតេ</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-rules">✕</button>
-      </div>
-      <p style="font-size:13px;line-height:1.6;">
-        • ជុំ ១–៤ មិនទាន់បានទុង ត្រូវតែស៊ី/កាប់ ហាមផ្កាប់។<br>
-        • ឈ្នះដាច់ ៤ ជុំ = លើយ (2×)។<br>
-        • ជុំ ៥ គប់ / ជុំ ៦ ឡង (2×)។<br>
-        • AI Bot លេងបានត្រឹម 50 កាក់។
-      </p>
-    </div>
-  </div>
-
-  <!-- MODAL: PROFILE -->
-  <div id="modal-profile" class="modal-backdrop">
-    <div class="modal-card" style="text-align:center;">
-      <div class="modal-header">
-        <h3 class="modal-title">👤 ព័ត៌មានអ្នកលេង</h3>
-        <button class="btn-close" data-action="close-modal" data-target="modal-profile">✕</button>
-      </div>
-      <div id="profile-big-avatar" style="width:76px;height:76px;border-radius:50%;overflow:hidden;margin:0 auto;border:3px solid var(--gold);background:#fef3c7;"></div>
-      <div id="profile-big-name" style="font-size:19px;font-weight:900;">Guest</div>
-      <div id="profile-big-id" style="font-size:12px;color:#fde68a;">#offline</div>
-      <div id="profile-big-coins" style="font-size:15px;font-weight:800;color:#4ade80;">● 5,200</div>
-      <div id="profile-big-vip" style="font-size:13px;color:#f5d0fe;"></div>
     </div>
   </div>
 
   <!-- MODAL: WINNER -->
   <div id="modal-winner" class="modal-backdrop">
-    <div class="modal-card" id="winner-modal-card" style="text-align:center;">
+    <div class="modal-card" style="text-align:center;">
       <div id="winner-title" style="font-size:24px;font-weight:900;color:var(--gold);">🏆 អ្នកឈ្នះ!</div>
       <div id="winner-name" style="font-size:20px;font-weight:900;"></div>
-      <div id="winner-sub" style="font-size:13px;color:#fde68a;font-weight:700;"></div>
+      <div id="winner-sub" style="font-size:13px;color:#fde68a;"></div>
       <div id="winner-payouts" style="display:flex;flex-direction:column;gap:4px;font-size:13px;background:rgba(0,0,0,0.35);padding:10px;border-radius:12px;"></div>
       <div style="display:flex;gap:10px;justify-content:center;">
         <button class="btn btn-dark" data-action="leave-table">ចេញ</button>
-        <button class="btn btn-emerald" data-action="play-again">លេងក្តារបន្ទាប់</button>
+        <button class="btn btn-emerald" data-action="play-again">ក្តារបន្ទាប់</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS / PROFILE -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header"><h3 class="modal-title">⚙️ Settings</h3><button class="btn-close" data-action="close-modal" data-target="modal-settings">✕</button></div>
+      <button class="btn btn-crimson" data-action="sign-out">ចាកចេញ (Sign Out)</button>
+    </div>
+  </div>
+  <div id="modal-profile" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-header"><h3 class="modal-title">👤 ព័ត៌មានអ្នកលេង</h3><button class="btn-close" data-action="close-modal" data-target="modal-profile">✕</button></div>
+      <div id="profile-big-name" style="font-size:19px;font-weight:900;"></div>
+      <div id="profile-big-vip" style="font-size:13px;color:#f5d0fe;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SPIN -->
+  <div id="modal-spin" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-header"><h3 class="modal-title">🎯 កង់វិល</h3><button class="btn-close" data-action="close-modal" data-target="modal-spin">✕</button></div>
+      <div id="spin-status-text" style="font-size:13px;color:#fde68a;"></div>
+      <button class="btn btn-gold" id="btn-spin-action" data-action="do-spin">បង្វិល</button>
     </div>
   </div>
 
   <script type="module">
     const ADMIN_EMAIL = "maopanha95@gmail.com";
-    const ADMIN_APP_ID = "admin";
     const US_RTDB_URL = "https://kwan-card-play-default-rtdb.firebaseio.com";
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyA2nhl38YLEMX0jzJMjwo1QBNFJfx6ZoMQ",
@@ -560,8 +388,7 @@
       projectId: "kwan-card-play",
       storageBucket: "kwan-card-play.firebasestorage.app",
       messagingSenderId: "1019684293731",
-      appId: "1:1019684293731:web:98db14310774f9be23bc56",
-      measurementId: "G-WBNJRSKKLH"
+      appId: "1:1019684293731:web:98db14310774f9be23bc56"
     };
 
     const safeObj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
@@ -572,14 +399,6 @@
     const SUIT_COLOR = { C: "#0f172a", S: "#0f172a", D: "#dc2626", H: "#dc2626" };
     const RANK_VAL = { "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10, J: 11, Q: 12, K: 13, A: 14 };
     const STAKES = [100, 200, 500, 1000, 2000, 3000];
-    const WHEEL_PRIZES = [
-      { label: "+50", coins: 50, color: "#6366f1", big: false },
-      { label: "+100", coins: 100, color: "#ef4444", big: false },
-      { label: "+150", coins: 150, color: "#14b8a6", big: false },
-      { label: "+200", coins: 200, color: "#10b981", big: false },
-      { label: "+1,000", coins: 1000, color: "#f59e0b", big: true },
-      { label: "+2,000", coins: 2000, color: "#0ea5e9", big: true }
-    ];
 
     function parseCard(raw) {
       if (!raw) return null;
@@ -592,535 +411,242 @@
     const normalizeCards = (raw) => toList(raw).map((c) => parseCard(c)?.code).filter(Boolean);
     const sortCards = (codes) => [...codes].sort((a, b) => {
       const pa = parseCard(a), pb = parseCard(b);
-      if (!pa || !pb) return 0;
       const so = { C: 0, D: 1, H: 2, S: 3 };
       return so[pa.suit] !== so[pb.suit] ? so[pa.suit] - so[pb.suit] : pa.val - pb.val;
     });
-    function buildDeck() {
+    const buildDeck = () => {
       const d = [];
       for (const s of SUITS) for (const r of Object.keys(RANK_VAL)) d.push(r + s);
       for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
       return d;
-    }
-
-    function avatarSVG(idx = 0) {
-      const skins = ["#fde68a", "#fed7aa", "#fef08a", "#f5d0fe", "#bae6fd", "#bbf7d0"];
-      const shirts = ["#ef4444", "#2563eb", "#059669", "#7c3aed", "#ea580c", "#0284c7"];
-      const i = Math.abs(Number(idx || 0)) % 6;
-      return `<svg viewBox="0 0 80 80" width="100%" height="100%"><rect width="80" height="80" fill="${skins[i]}"/><path d="M12 80 C12 58 68 58 68 80 Z" fill="${shirts[i]}"/><circle cx="40" cy="39" r="22" fill="#ffedd5"/><circle cx="31" cy="39" r="3" fill="#0f172a"/><circle cx="49" cy="39" r="3" fill="#0f172a"/><path d="M31 50 Q40 57 49 50" fill="none" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/></svg>`;
-    }
-    function cardSVG(code) {
-      const c = parseCard(code);
-      if (!c) return cardBackSVG("ផ្កាប់");
-      const color = SUIT_COLOR[c.suit], sym = SUIT_SYM[c.suit];
-      return `<svg viewBox="0 0 80 112" width="100%" height="100%"><rect x="1" y="1" width="78" height="110" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text x="8" y="23" font-size="22" font-weight="900" fill="${color}">${c.rank}</text><text x="10" y="38" font-size="15" fill="${color}">${sym}</text><text x="40" y="70" text-anchor="middle" font-size="38" fill="${color}">${sym}</text></svg>`;
-    }
-    function cardBackSVG(label = "") {
-      return `<svg viewBox="0 0 80 112" width="100%" height="100%"><rect x="1" y="1" width="78" height="110" rx="8" fill="#fff"/><rect x="6" y="6" width="68" height="100" rx="5" fill="#1e3a8a"/><text x="40" y="62" text-anchor="middle" font-size="16" fill="#fde047">✦</text>${label ? `<text x="40" y="89" text-anchor="middle" font-size="11" fill="#fde047">${label}</text>` : ""}</svg>`;
-    }
-    function modeIconSVG(t) {
-      return `<svg viewBox="0 0 80 80" width="100%" height="100%"><circle cx="40" cy="40" r="34" fill="#1e3a8a" stroke="#facc15" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="28" fill="#fff">${t === "catte" ? "♠" : t === "tienlen" ? "♥" : "♦"}</text></svg>`;
-    }
-    function buildSpinWheelSVG() {
-      const svg = document.getElementById("wheel-svg");
-      const cx = 160, cy = 160, r = 140, step = (2 * Math.PI) / WHEEL_PRIZES.length;
-      let h = `<circle cx="160" cy="160" r="154" fill="#facc15"/>`;
-      WHEEL_PRIZES.forEach((p, i) => {
-        const a0 = i * step - Math.PI / 2, a1 = a0 + step, mid = (a0 + a1) / 2;
-        const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-        const tx = cx + r * 0.63 * Math.cos(mid), ty = cy + r * 0.63 * Math.sin(mid), deg = (mid * 180) / Math.PI + 90;
-        h += `<path d="M${cx},${cy} L${x0},${y0} A${r},${r} 0 0,1 ${x1},${y1} Z" fill="${p.color}" stroke="#fde68a" stroke-width="2"/><text x="${tx}" y="${ty}" transform="rotate(${deg} ${tx} ${ty})" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${p.label}</text>`;
-      });
-      svg.innerHTML = h;
-    }
+    };
+    const avatarSVG = (i = 0) => `<svg viewBox="0 0 80 80" width="100%" height="100%"><rect width="80" height="80" fill="${["#fde68a","#fed7aa","#fef08a","#f5d0fe","#bae6fd","#bbf7d0"][Math.abs(i)%6]}"/><circle cx="40" cy="40" r="22" fill="#ffedd5"/><circle cx="31" cy="39" r="3" fill="#0f172a"/><circle cx="49" cy="39" r="3" fill="#0f172a"/><path d="M31 50 Q40 57 49 50" fill="none" stroke="#9a3412" stroke-width="3"/></svg>`;
+    const cardSVG = (code) => {
+      const c = parseCard(code); if (!c) return cardBackSVG("ផ្កាប់");
+      return `<svg viewBox="0 0 80 112" width="100%" height="100%"><rect x="1" y="1" width="78" height="110" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text x="8" y="23" font-size="22" font-weight="900" fill="${SUIT_COLOR[c.suit]}">${c.rank}</text><text x="10" y="38" font-size="15" fill="${SUIT_COLOR[c.suit]}">${SUIT_SYM[c.suit]}</text><text x="40" y="70" text-anchor="middle" font-size="38" fill="${SUIT_COLOR[c.suit]}">${SUIT_SYM[c.suit]}</text></svg>`;
+    };
+    const cardBackSVG = (lbl = "") => `<svg viewBox="0 0 80 112" width="100%" height="100%"><rect width="80" height="112" rx="8" fill="#1e3a8a"/><text x="40" y="60" text-anchor="middle" font-size="12" fill="#fde047">${lbl}</text></svg>`;
 
     let fb = null, serverTimeOffset = 0;
     const serverNow = () => Date.now() + serverTimeOffset;
-    let currentUser = {
-      uid: "guest", appId: "offline", email: "", name: "Guest",
-      coins: 5200, avatar: 0, status: "active",
-      vip1Time: 0, vip1DayUntil: 0, lastSpinDay: "", spinCount: 0, isAdmin: false
-    };
+    let currentUser = { uid: "guest", appId: "offline", email: "", name: "Guest", coins: 5200, avatar: 0, vip1Time: 0, vip1DayUntil: 0, lastSpinDay: "", spinCount: 0, isAdmin: false };
     let mode = "offline", activeStake = 100, isVipView = false, activeRoomId = null;
-    let roomData = null, roomUnsub = null, handUnsub = null, roomListUnsub = null, reqUnsub = null, usersUnsub = null;
-    let roomListData = {}, allRequests = {}, allUsers = {};
-    let myHand = [], selectedCard = null, r5ShowCard = null, actionBusy = false, isAdvancing = false;
-    let hostBotHands = {}, offlineTimer = null, watchdogTimer = null, wheelAngle = 0, spinning = false, authMode = "login", authAvatarIdx = 0;
+    let roomData = null, myHand = [], selectedCard = null, r5ShowCard = null, actionBusy = false, isAdvancing = false;
+    let roomUnsub = null, handUnsub = null, userUnsub = null, roomListUnsub = null, reqUnsub = null, usersUnsub = null;
+    let roomListData = {}, allRequests = {}, allUsers = {}, hostBotHands = {}, watchdogTimer = null, offlineTimer = null, authMode = "login";
 
-    function toast(msg, isErr = false) {
-      const box = document.getElementById("toast-container");
+    const toast = (msg, isErr = false) => {
       const el = document.createElement("div");
       el.className = "toast-item" + (isErr ? " err" : "");
       el.textContent = msg;
-      box.appendChild(el);
+      document.getElementById("toast-container").appendChild(el);
       setTimeout(() => el.remove(), 3500);
-    }
-    function showScreen(id) {
-      ["screen-lobby", "screen-stakes", "screen-rooms", "screen-table"].forEach((s) => document.getElementById(s).classList.toggle("hidden", s !== id));
-    }
+    };
+    const showScreen = (id) => ["screen-lobby", "screen-stakes", "screen-rooms", "screen-table"].forEach((s) => document.getElementById(s).classList.toggle("hidden", s !== id));
     const openModal = (id) => document.getElementById(id).classList.add("open");
     const closeModal = (id) => document.getElementById(id).classList.remove("open");
-
-    function hasActiveVipDay(u = currentUser) {
-      return Number(u.vip1DayUntil || 0) > serverNow();
-    }
+    const hasActiveVipDay = () => Number(currentUser.vip1DayUntil || 0) > serverNow();
 
     function updateProfileUI() {
-      currentUser.isAdmin =
-        String(currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() ||
-        String(currentUser.appId || "").toLowerCase() === ADMIN_APP_ID;
+      currentUser.isAdmin = String(currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
       document.getElementById("lobby-avatar").innerHTML = avatarSVG(currentUser.avatar);
       document.getElementById("me-mini-avatar").innerHTML = avatarSVG(currentUser.avatar);
-      document.getElementById("profile-big-avatar").innerHTML = avatarSVG(currentUser.avatar);
       document.getElementById("lobby-name").textContent = currentUser.name + (currentUser.isAdmin ? " 🛡️" : "");
       document.getElementById("lobby-id").textContent = "#" + currentUser.appId;
       document.getElementById("lobby-coins").textContent = fmtCoins(currentUser.coins);
       document.getElementById("lobby-vip-1time").textContent = String(Number(currentUser.vip1Time || 0));
       document.getElementById("lobby-vip-1day").textContent = hasActiveVipDay() ? "1D✓" : "0";
-      document.getElementById("me-mini-name").textContent = currentUser.name;
-      document.getElementById("me-mini-coins").textContent = "● " + fmtCoins(currentUser.coins);
       document.getElementById("profile-big-name").textContent = currentUser.name;
-      document.getElementById("profile-big-id").textContent = "#" + currentUser.appId;
-      document.getElementById("profile-big-coins").textContent = "● " + fmtCoins(currentUser.coins);
-      document.getElementById("profile-big-vip").textContent =
-        `VIP 1-Time: ${Number(currentUser.vip1Time || 0)} | VIP 1-Day: ${hasActiveVipDay() ? "Active" : "None"}`;
+      document.getElementById("profile-big-vip").textContent = `VIP 1-Time: ${Number(currentUser.vip1Time || 0)} | VIP 1-Day: ${hasActiveVipDay() ? "Active" : "None"}`;
       document.getElementById("btn-open-admin").classList.toggle("hidden", !currentUser.isAdmin);
     }
 
     async function persistUserPatch(patch) {
       Object.assign(currentUser, patch);
       updateProfileUI();
-      if (fb && fb.auth.currentUser) {
-        await fb.mod.update(fb.mod.ref(fb.db, `users/${fb.auth.currentUser.uid}`), patch).catch(() => {});
-      }
+      if (fb?.auth.currentUser) await fb.mod.update(fb.mod.ref(fb.db, `users/${fb.auth.currentUser.uid}`), patch).catch(() => {});
     }
 
-    // ==================== AUTO-DELETE EMPTY ROOM ====================
-    async function cleanupEmptyRoomIfNeeded(roomId) {
-      if (!fb || !roomId) return;
-      try {
-        const snap = await fb.mod.get(fb.mod.ref(fb.db, `rooms/${roomId}/seats`));
-        const seats = safeObj(snap.val());
-        const activeCount = Object.values(seats).filter((s) => s && s.status === "active" && !s.isBot).length;
-        if (activeCount === 0) {
-          await fb.mod.update(fb.mod.ref(fb.db), {
-            [`rooms/${roomId}`]: null,
-            [`roomList/${roomId}`]: null,
-            [`roomSecrets/${roomId}`]: null,
-            [`roomAccess/${roomId}`]: null,
-            [`roomHands/${roomId}`]: null
-          });
-        } else {
-          await fb.mod.set(fb.mod.ref(fb.db, `roomList/${roomId}/players`), activeCount);
-        }
-      } catch (_) {}
-    }
+    async function initFirebase() {
+      const [appMod, authMod, dbMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js")
+      ]);
+      const app = appMod.initializeApp(FIREBASE_CONFIG, "kcp_" + Date.now());
+      const auth = authMod.getAuth(app), db = dbMod.getDatabase(app);
+      fb = { app, auth, db, mod: { ...authMod, ...dbMod } };
 
-    // ==================== SPIN (SERVER DAY + MAX 200 + 10TH BIG) ====================
-    function getServerDayKey() {
-      return new Date(serverNow() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-    }
-    function updateSpinUI() {
-      const today = getServerDayKey();
-      const locked = currentUser.lastSpinDay === today;
-      const cnt = Number(currentUser.spinCount || 0);
-      const nextIsBig = (cnt + 1) % 10 === 0;
-      document.getElementById("btn-spin-center").disabled = locked || spinning;
-      document.getElementById("btn-spin-action").disabled = locked || spinning;
-      document.getElementById("spin-status-text").textContent = locked
-        ? `បានបង្វិលថ្ងៃនេះរួចហើយ (Server Date: ${today}) • Spin #${cnt}`
-        : nextIsBig
-        ? `🔥 លើកទី 10! រង្វាន់កាក់ធំ (1,000 - 2,000)!`
-        : `រួចរាល់ • បង្វិលបាន ${cnt}/10 (Max 200 កាក់)`;
-    }
-    function doSpin() {
-      const today = getServerDayKey();
-      if (spinning || currentUser.lastSpinDay === today) return;
-      spinning = true;
-      const nextCount = Number(currentUser.spinCount || 0) + 1;
-      const isBig = nextCount % 10 === 0;
-      const pool = WHEEL_PRIZES.filter((p) => p.big === isBig);
-      const prize = pool[Math.floor(Math.random() * pool.length)];
-      const idx = WHEEL_PRIZES.indexOf(prize);
-      const targetMod = (360 - (idx * 60 + 30)) % 360;
-      wheelAngle += 360 * 6 + ((targetMod - (wheelAngle % 360) + 360) % 360);
-      document.getElementById("wheel-svg").style.transform = `rotate(${wheelAngle}deg)`;
-      updateSpinUI();
-      setTimeout(async () => {
-        spinning = false;
-        await persistUserPatch({
-          coins: Number(currentUser.coins || 0) + prize.coins,
-          lastSpinDay: today,
-          spinCount: nextCount
-        });
-        toast(`🎉 បាន ${prize.label} កាក់!`);
-        updateSpinUI();
-      }, 4300);
-    }
+      dbMod.onValue(dbMod.ref(db, ".info/connected"), (s) => {
+        document.getElementById("lobby-conn-dot").classList.toggle("online", s.val() === true);
+        document.getElementById("lobby-conn-text").textContent = s.val() === true ? "Online • RTDB" : "Connecting...";
+      });
+      dbMod.onValue(dbMod.ref(db, ".info/serverTimeOffset"), (s) => { serverTimeOffset = Number(s.val() || 0); });
 
-    // ==================== FIREBASE & AUTH ====================
-    async function initFirebase(url = US_RTDB_URL) {
-      document.getElementById("settings-db-url").value = url;
-      try {
-        const [appMod, authMod, dbMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js")
-        ]);
-        const app = appMod.initializeApp({ ...FIREBASE_CONFIG, databaseURL: url }, "kcp_" + Date.now());
-        const auth = authMod.getAuth(app);
-        const db = dbMod.getDatabase(app);
-        fb = { app, auth, db, mod: { ...authMod, ...dbMod } };
-
-        dbMod.onValue(dbMod.ref(db, ".info/connected"), (s) => {
-          const ok = s.val() === true;
-          document.getElementById("lobby-conn-dot").classList.toggle("online", ok);
-          document.getElementById("lobby-conn-text").textContent = ok ? "Online • RTDB" : "Connecting...";
-        });
-        dbMod.onValue(dbMod.ref(db, ".info/serverTimeOffset"), (s) => { serverTimeOffset = Number(s.val() || 0); });
-
-        authMod.onAuthStateChanged(auth, async (user) => {
-          if (!user) return;
-          const snap = await dbMod.get(dbMod.ref(db, `users/${user.uid}`));
+      authMod.onAuthStateChanged(auth, (user) => {
+        if (!user) return;
+        if (userUnsub) userUnsub();
+        // LIVE REALTIME LISTENER FOR COINS & VIP CARDS
+        userUnsub = dbMod.onValue(dbMod.ref(db, `users/${user.uid}`), (snap) => {
+          const p = safeObj(snap.val());
           const isAdminEmail = String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-          if (snap.exists()) {
-            const p = snap.val();
-            if (p.status === "banned" && !isAdminEmail) {
-              toast("គណនីរបស់អ្នកត្រូវបានបិទ (Banned)!", true);
-              await authMod.signOut(auth);
-              return;
-            }
-            currentUser = {
-              uid: user.uid,
-              appId: isAdminEmail ? ADMIN_APP_ID : (p.appId || "player"),
-              email: user.email || "",
-              name: p.name || (isAdminEmail ? "Admin" : "Player"),
-              coins: Number(p.coins ?? 5200),
-              avatar: Number(p.avatar ?? 0),
-              status: p.status || "active",
-              vip1Time: Number(p.vip1Time || 0),
-              vip1DayUntil: Number(p.vip1DayUntil || 0),
-              lastSpinDay: p.lastSpinDay || "",
-              spinCount: Number(p.spinCount || 0),
-              isAdmin: isAdminEmail
-            };
-          } else {
-            currentUser = {
-              uid: user.uid,
-              appId: isAdminEmail ? ADMIN_APP_ID : "player",
-              email: user.email || "",
-              name: isAdminEmail ? "Admin" : "Player",
-              coins: 5200,
-              avatar: 0,
-              status: "active",
-              vip1Time: 0,
-              vip1DayUntil: 0,
-              lastSpinDay: "",
-              spinCount: 0,
-              isAdmin: isAdminEmail
-            };
-            await dbMod.set(dbMod.ref(db, `users/${user.uid}`), currentUser);
-          }
-          updateProfileUI();
-          updateSpinUI();
-          closeModal("modal-auth");
-          subscribeRoomList();
-          subscribeRequests();
-          if (currentUser.isAdmin) subscribeAdminUsers();
-        });
-      } catch (_) {}
-    }
-
-    async function handleAuthSubmit() {
-      if (!fb) return toast("Firebase មិនទាន់ភ្ជាប់", true);
-      const email = document.getElementById("auth-id-input").value.trim();
-      const pw = document.getElementById("auth-pw-input").value;
-      const errEl = document.getElementById("auth-error");
-      errEl.classList.add("hidden");
-      try {
-        if (authMode === "login") {
-          await fb.mod.signInWithEmailAndPassword(fb.auth, email, pw);
-        } else {
-          const handle = (document.getElementById("auth-handle-input").value.trim() || "player").toLowerCase();
-          const name = document.getElementById("auth-name-input").value.trim() || handle;
-          const cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, email, pw);
-          const isAdminEmail = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-          const profile = {
-            uid: cred.user.uid,
-            appId: isAdminEmail ? ADMIN_APP_ID : handle,
-            email,
-            name,
-            coins: 5200,
-            avatar: authAvatarIdx,
-            status: "active",
-            vip1Time: 0,
-            vip1DayUntil: 0,
-            lastSpinDay: "",
-            spinCount: 0,
+          currentUser = {
+            uid: user.uid,
+            appId: isAdminEmail ? "admin" : (p.appId || "player"),
+            email: user.email || "",
+            name: p.name || (isAdminEmail ? "Admin" : "Player"),
+            coins: Number(p.coins ?? 5200),
+            avatar: Number(p.avatar ?? 0),
+            vip1Time: Number(p.vip1Time || 0),
+            vip1DayUntil: Number(p.vip1DayUntil || 0),
+            lastSpinDay: p.lastSpinDay || "",
+            spinCount: Number(p.spinCount || 0),
             isAdmin: isAdminEmail
           };
-          await fb.mod.set(fb.mod.ref(fb.db, `users/${cred.user.uid}`), profile);
-          currentUser = profile;
           updateProfileUI();
-          closeModal("modal-auth");
-        }
-      } catch (e) {
-        errEl.textContent = e.message;
-        errEl.classList.remove("hidden");
-      }
+        });
+        closeModal("modal-auth");
+        subscribeRoomList();
+        subscribeRequests();
+        if (String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) subscribeAdminUsers();
+      });
     }
 
-    // ==================== REQUESTS & ADMIN ====================
+    function subscribeRoomList() {
+      if (!fb?.auth.currentUser) return;
+      if (roomListUnsub) roomListUnsub();
+      roomListUnsub = fb.mod.onValue(fb.mod.ref(fb.db, "roomList"), (snap) => {
+        roomListData = safeObj(snap.val());
+        renderStakes(); renderRooms();
+      });
+    }
     function subscribeRequests() {
-      if (!fb || !fb.auth.currentUser) return;
+      if (!fb?.auth.currentUser) return;
       if (reqUnsub) reqUnsub();
       reqUnsub = fb.mod.onValue(fb.mod.ref(fb.db, "adminRequests"), (snap) => {
         allRequests = safeObj(snap.val());
         const pending = Object.values(allRequests).filter((r) => r && r.status === "pending");
-        const badge = document.getElementById("admin-req-badge");
-        if (badge) {
-          badge.textContent = String(pending.length);
-          badge.classList.toggle("hidden", pending.length === 0);
-        }
-        if (currentUser.isAdmin && pending.length > 0) {
-          toast(`🔔 Admin Alert: មានសំណើថ្មី ${pending.length} កំពុងរង់ចាំ!`);
-        }
-        renderMyRequests();
-        renderAdminRequests();
+        const b = document.getElementById("admin-req-badge");
+        b.textContent = String(pending.length); b.classList.toggle("hidden", pending.length === 0);
+        renderMyRequests(); renderAdminRequests();
       });
     }
     function subscribeAdminUsers() {
-      if (!fb || !currentUser.isAdmin) return;
+      if (!fb?.auth.currentUser) return;
       if (usersUnsub) usersUnsub();
-      usersUnsub = fb.mod.onValue(fb.mod.ref(fb.db, "users"), (snap) => {
-        allUsers = safeObj(snap.val());
-        renderAdminUsers();
-      });
+      usersUnsub = fb.mod.onValue(fb.mod.ref(fb.db, "users"), (snap) => { allUsers = safeObj(snap.val()); renderAdminUsers(); });
     }
-    async function submitRequest() {
-      if (!fb || !fb.auth.currentUser) return toast("សូម Login ជាមុន", true);
-      const type = document.getElementById("req-type").value;
-      const amount = Math.max(1, Number(document.getElementById("req-amount").value || 1));
-      const note = document.getElementById("req-note").value.trim();
-      const id = "req_" + Date.now();
-      await fb.mod.set(fb.mod.ref(fb.db, `adminRequests/${id}`), {
-        id, uid: currentUser.uid, name: currentUser.name, appId: currentUser.appId,
-        type, amount, note, status: "pending", createdAt: serverNow()
-      });
-      toast("បានផ្ញើសំណើទៅ Admin រួចរាល់!");
-    }
+
     function renderMyRequests() {
       const box = document.getElementById("my-requests-list");
-      if (!box) return;
       const mine = Object.values(allRequests).filter((r) => r && r.uid === currentUser.uid).reverse();
-      box.innerHTML = mine.length
-        ? mine.map((r) => `<div>[${r.status}] ${r.type} × ${r.amount} ${r.decisionNote ? `(${r.decisionNote})` : ""}</div>`).join("")
-        : "មិនទាន់មានសំណើទេ";
+      box.innerHTML = mine.length ? mine.map((r) => `<div>[${r.status}] ${r.type} × ${r.amount}</div>`).join("") : "មិនទាន់មានសំណើទេ";
     }
     function renderAdminRequests() {
       const box = document.getElementById("admin-body-req");
-      if (!box) return;
       const list = Object.values(allRequests).filter((r) => r && r.status === "pending");
-      box.innerHTML = list.length
-        ? list.map((r) => `
-          <div class="admin-row">
-            <div><b>${r.name}</b> (#${r.appId}) • ${r.type} • ស្នើ: <b>${r.amount}</b></div>
-            <div style="color:#94a3b8;">${r.note || ""}</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <input class="field-input" id="custom-amt-${r.id}" type="number" value="${r.amount}" style="width:110px;padding:5px 8px;">
-              <button class="btn btn-emerald" style="padding:5px 10px;" data-action="admin-approve" data-req="${r.id}">យល់ព្រម / បញ្ចូល</button>
-              <button class="btn btn-crimson" style="padding:5px 10px;" data-action="admin-reject" data-req="${r.id}">បដិសេធ</button>
-            </div>
-          </div>`).join("")
-        : "<div style='color:#94a3b8;'>គ្មានសំណើរង់ចាំទេ</div>";
-    }
-    async function adminDecideRequest(reqId, approve) {
-      const r = allRequests[reqId];
-      if (!r || !fb) return;
-      if (approve) {
-        const amt = Math.max(0, Number(document.getElementById("custom-amt-" + reqId)?.value ?? r.amount));
-        const uSnap = await fb.mod.get(fb.mod.ref(fb.db, `users/${r.uid}`));
-        const u = safeObj(uSnap.val());
-        const patch = {};
-        if (r.type === "coins") patch.coins = Number(u.coins || 0) + amt;
-        if (r.type === "vip1Time") patch.vip1Time = Number(u.vip1Time || 0) + amt;
-        if (r.type === "vip1Day") patch.vip1DayUntil = Math.max(Number(u.vip1DayUntil || 0), serverNow()) + amt * 86400000;
-        await fb.mod.update(fb.mod.ref(fb.db, `users/${r.uid}`), patch);
-      }
-      await fb.mod.update(fb.mod.ref(fb.db, `adminRequests/${reqId}`), {
-        status: approve ? "approved" : "rejected",
-        decidedAt: serverNow()
-      });
-      toast(approve ? "បានបញ្ចូលជូនសមាជិក!" : "បានបដិសេធសំណើ");
+      box.innerHTML = list.length ? list.map((r) => `
+        <div class="admin-row">
+          <div><b>${r.name}</b> • ${r.type} • ស្នើ: <b>${r.amount}</b></div>
+          <div style="display:flex;gap:6px;">
+            <input class="field-input" id="custom-amt-${r.id}" type="number" value="${r.amount}" style="width:100px;padding:4px;">
+            <button class="btn btn-emerald" style="padding:4px 8px;" data-action="admin-approve" data-req="${r.id}">យល់ព្រម</button>
+            <button class="btn btn-crimson" style="padding:4px 8px;" data-action="admin-reject" data-req="${r.id}">បដិសេធ</button>
+          </div>
+        </div>`).join("") : "គ្មានសំណើរង់ចាំទេ";
     }
     function renderAdminUsers() {
       const box = document.getElementById("admin-body-users");
-      if (!box) return;
       box.innerHTML = Object.values(allUsers).map((u) => `
         <div class="admin-row">
-          <div><b>${u.name || "Player"}</b> (#${u.appId || ""}) • ● ${fmtCoins(u.coins)} • VIP1x:${u.vip1Time || 0} • Status: <b>${u.status || "active"}</b></div>
+          <div><b>${u.name || "Player"}</b> • ● ${fmtCoins(u.coins)} • VIP1x: ${u.vip1Time || 0}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <input class="field-input" id="u-delta-${u.uid}" type="number" value="1000" style="width:100px;padding:4px 8px;">
-            <button class="btn btn-emerald" style="padding:4px 8px;" data-action="admin-coin" data-uid="${u.uid}" data-dir="1">+កាក់</button>
-            <button class="btn btn-gold" style="padding:4px 8px;" data-action="admin-coin" data-uid="${u.uid}" data-dir="-1">-កាក់</button>
             <button class="btn btn-dark" style="padding:4px 8px;" data-action="admin-vip1" data-uid="${u.uid}">+VIP 1x</button>
             <button class="btn btn-dark" style="padding:4px 8px;" data-action="admin-vip1d" data-uid="${u.uid}">+VIP 1d</button>
-            <button class="btn btn-crimson" style="padding:4px 8px;" data-action="admin-toggle-ban" data-uid="${u.uid}" data-status="${u.status || "active"}">${u.status === "banned" ? "បើកគណនី" : "បិទគណនី"}</button>
           </div>
         </div>`).join("");
     }
 
-    // ==================== STAKES & ROOMS ====================
     function renderStakes() {
-      const grid = document.getElementById("stakes-grid");
       const rooms = Object.values(roomListData);
-      const normalCards = STAKES.map((st) => {
-        const cnt = rooms.filter((r) => !r.isVip && Number(r.stake) === st).length;
-        return `<button class="stake-card" data-action="select-stake" data-stake="${st}" data-vip="0">
-          <span class="stake-count">🃏 ${cnt}</span>
-          <div style="font-size:32px;">🪙</div>
-          <div class="stake-amount">${st >= 1000 ? st / 1000 + "K" : st}</div>
-        </button>`;
-      });
-      const vipCnt = rooms.filter((r) => r.isVip).length;
-      const vipCard = `<button class="stake-card vip-card" data-action="select-stake" data-stake="500" data-vip="1">
-        <span class="stake-count">👑 ${vipCnt}</span>
-        <div style="font-size:32px;">👑</div>
-        <div class="stake-amount">VIP ROOM</div>
-      </button>`;
-      grid.innerHTML = normalCards.join("") + vipCard;
+      document.getElementById("stakes-grid").innerHTML =
+        STAKES.map((st) => `<button class="stake-card" data-action="select-stake" data-stake="${st}" data-vip="0"><span class="stake-count">🃏 ${rooms.filter((r) => !r.isVip && Number(r.stake) === st).length}</span><div class="stake-amount">${st >= 1000 ? st/1000+"K" : st}</div></button>`).join("") +
+        `<button class="stake-card vip-card" data-action="select-stake" data-stake="500" data-vip="1"><span class="stake-count">👑 ${rooms.filter((r) => r.isVip).length}</span><div class="stake-amount">VIP ROOM</div></button>`;
     }
-
-    function subscribeRoomList() {
-      if (!fb || !fb.auth.currentUser) return;
-      if (roomListUnsub) roomListUnsub();
-      roomListUnsub = fb.mod.onValue(fb.mod.ref(fb.db, "roomList"), (snap) => {
-        roomListData = safeObj(snap.val());
-        renderStakes();
-        renderRooms();
-      });
-    }
-
     function renderRooms() {
-      const grid = document.getElementById("rooms-grid");
       document.getElementById("rooms-stake-label").textContent = isVipView ? "👑 VIP ROOM" : String(activeStake);
-      const entries = Object.entries(roomListData).filter(([, r]) =>
-        isVipView ? Boolean(r.isVip) : (!r.isVip && Number(r.stake) === Number(activeStake))
-      );
-      grid.innerHTML = entries.length
-        ? entries.map(([rid, r]) => `
-          <div class="room-card" data-action="quick-join-room" data-room-id="${rid}" data-locked="${r.locked ? "1" : "0"}">
-            <div style="display:flex;justify-content:space-between;"><b>${r.isVip ? "👑 VIP " : ""}បន្ទប់ ${rid}</b><span>${r.locked ? "🔒" : "🔓"}</span></div>
-            <div style="font-size:12px;color:#fde68a;">Stake: ${r.stake} ${r.isVip ? `• Table Stack: ${r.vipStack}` : ""} • ${r.players || 0}/6</div>
-          </div>`).join("")
-        : "<div style='grid-column:1/-1;text-align:center;color:#cbd5e1;padding:32px;'>មិនទាន់មានបន្ទប់ទេ</div>";
+      const list = Object.entries(roomListData).filter(([, r]) => isVipView ? Boolean(r.isVip) : (!r.isVip && Number(r.stake) === Number(activeStake)));
+      document.getElementById("rooms-grid").innerHTML = list.length ? list.map(([rid, r]) => `
+        <div class="room-card" data-action="quick-join-room" data-room-id="${rid}">
+          <b>${r.isVip ? "👑 VIP " : ""}បន្ទប់ ${rid}</b>
+          <div style="font-size:12px;color:#fde68a;">Stake: ${r.stake} ${r.isVip ? `• Stack: ${r.vipStack}` : ""} • ${r.players || 0}/6</div>
+        </div>`).join("") : "<div style='grid-column:1/-1;text-align:center;color:#cbd5e1;padding:30px;'>មិនទាន់មានបន្ទប់ទេ</div>";
     }
 
     async function createOnlineRoom() {
-      if (!fb || !fb.auth.currentUser) return toast("សូម Login ជាមុន", true);
       const isVip = document.getElementById("create-is-vip").value === "1";
       const stake = Number(document.getElementById("create-stake").value || 100);
       const vipStack = Math.max(stake, Number(document.getElementById("create-vip-stack").value || stake));
-      const timer = Number(document.getElementById("create-timer").value || 20);
       const pw = document.getElementById("create-pw").value;
-      const errEl = document.getElementById("create-room-err");
-      errEl.classList.add("hidden");
-
-      if (Number(currentUser.coins || 0) < (isVip ? vipStack : stake)) {
-        errEl.textContent = "កាក់មិនគ្រប់គ្រាន់ដើម្បីបង្កើតបន្ទប់នេះទេ!";
-        errEl.classList.remove("hidden");
-        return;
-      }
+      const errEl = document.getElementById("create-room-err"); errEl.classList.add("hidden");
 
       if (isVip) {
-        if (hasActiveVipDay()) {
-          // 1-Day VIP card allows unlimited rooms until expiry
-        } else if (Number(currentUser.vip1Time || 0) >= 1) {
-          await persistUserPatch({ vip1Time: Number(currentUser.vip1Time) - 1 });
-        } else {
-          errEl.textContent = "អ្នកត្រូវការកាត VIP Room (1-Time ឬ 1-Day) ពី Admin ជាមុន!";
-          errEl.classList.remove("hidden");
-          return;
+        if (!hasActiveVipDay() && Number(currentUser.vip1Time || 0) < 1) {
+          errEl.textContent = "អ្នកមិនទាន់មានកាត VIP Room ទេ!"; errEl.classList.remove("hidden"); return;
         }
+        if (!hasActiveVipDay()) await persistUserPatch({ vip1Time: Number(currentUser.vip1Time) - 1 });
       }
-
-      const uid = fb.auth.currentUser.uid;
-      const roomId = String(Math.floor(100000 + Math.random() * 900000));
-      const seatRef = fb.mod.ref(fb.db, `rooms/${roomId}/seats/${uid}`);
+      const uid = fb.auth.currentUser.uid, roomId = String(Math.floor(100000 + Math.random() * 900000));
+      const initialStack = isVip ? vipStack : currentUser.coins;
       await fb.mod.update(fb.mod.ref(fb.db), {
         [`roomSecrets/${roomId}`]: { hostUid: uid, pw },
-        [`roomList/${roomId}`]: { hostUid: uid, stake, isVip, vipStack, timer, locked: pw.length > 0, players: 1, status: "waiting" },
+        [`roomList/${roomId}`]: { hostUid: uid, stake, isVip, vipStack, locked: pw.length > 0, players: 1, status: "waiting" },
         [`rooms/${roomId}/hostUid`]: uid,
-        [`rooms/${roomId}/meta`]: {
-          stake, isVip, vipStack, timer, phase: "waiting", dealId: "", round: 0,
-          turnOrder: [], turnUid: "", firstLeadUid: "", lastWinnerUid: "", turnDeadline: 0,
-          highestUid: "", highestCard: "", leadSuit: "", r5TopUid: "", r5TopCard: "", r5LastKopUid: "", r5Victims: [], seqCounter: 0
-        }
+        [`rooms/${roomId}/meta`]: { stake, isVip, vipStack, timer: 20, phase: "waiting", dealId: "", round: 0, turnOrder: [], turnUid: "", turnDeadline: 0, highestUid: "", highestCard: "", r5TopUid: "", r5LastKopUid: "", r5Victims: [], seqCounter: 0 },
+        [`rooms/${roomId}/ledger/${uid}`]: { name: currentUser.name, stack: initialStack, status: "active" }
       });
       await fb.mod.set(fb.mod.ref(fb.db, `roomAccess/${roomId}/${uid}`), { ok: true });
-      await fb.mod.set(seatRef, {
-        uid, seat: 0, name: currentUser.name, avatar: currentUser.avatar,
-        coins: currentUser.coins, stack: isVip ? vipStack : currentUser.coins,
-        tung: 0, status: "active", handAck: "", isBot: false
+      await fb.mod.set(fb.mod.ref(fb.db, `rooms/${roomId}/seats/${uid}`), {
+        uid, seat: 0, name: currentUser.name, avatar: currentUser.avatar, coins: currentUser.coins, stack: initialStack, tung: 0, status: "active", autoPlay: false, isBot: false
       });
-      fb.mod.onDisconnect(seatRef).update({ status: "offline" });
-      activeRoomId = roomId;
-      closeModal("modal-create-room");
-      enterOnlineRoom(roomId);
+      activeRoomId = roomId; closeModal("modal-create-room"); enterOnlineRoom(roomId);
     }
 
-    async function joinOnlineRoom(roomId, pw) {
-      if (!fb || !fb.auth.currentUser) return toast("សូម Login ជាមុន", true);
+    async function joinOnlineRoom(roomId) {
       const rid = String(roomId || "").trim();
       const listSnap = await fb.mod.get(fb.mod.ref(fb.db, `roomList/${rid}`));
       if (!listSnap.exists()) return toast("រកមិនឃើញបន្ទប់", true);
       const info = listSnap.val();
-      const reqCoins = info.isVip ? Number(info.vipStack || info.stake) : Number(info.stake || 100);
-      if (Number(currentUser.coins || 0) < reqCoins) {
-        return toast(`ត្រូវការកាក់យ៉ាងហោច ${fmtCoins(reqCoins)} ដើម្បីចូលបន្ទប់នេះ!`, true);
-      }
-      const secSnap = await fb.mod.get(fb.mod.ref(fb.db, `roomSecrets/${rid}`));
-      if (secSnap.exists() && secSnap.val().pw && secSnap.val().pw !== (pw || "")) {
-        return toast("ពាក្យសម្ងាត់បន្ទប់ខុស!", true);
-      }
       const uid = fb.auth.currentUser.uid;
+      const rMetaSnap = await fb.mod.get(fb.mod.ref(fb.db, `rooms/${rid}/meta`));
+      const rMeta = safeObj(rMetaSnap.val());
+      const inProgress = rMeta.phase && rMeta.phase !== "waiting" && rMeta.phase !== "ended";
       const seatsSnap = await fb.mod.get(fb.mod.ref(fb.db, `rooms/${rid}/seats`));
       const seats = safeObj(seatsSnap.val());
       const seatIdx = seats[uid] ? Number(seats[uid].seat || 0) : Object.keys(seats).length;
-      const seatRef = fb.mod.ref(fb.db, `rooms/${rid}/seats/${uid}`);
-      await fb.mod.set(fb.mod.ref(fb.db, `roomAccess/${rid}/${uid}`), { ok: true });
-      await fb.mod.set(seatRef, {
-        uid, seat: seatIdx, name: currentUser.name, avatar: currentUser.avatar,
-        coins: currentUser.coins, stack: info.isVip ? Number(info.vipStack) : currentUser.coins,
-        tung: 0, status: "active", handAck: "", isBot: false
-      });
-      fb.mod.onDisconnect(seatRef).update({ status: "offline" });
-      activeRoomId = rid;
-      closeModal("modal-join-room");
-      enterOnlineRoom(rid);
-    }
+      const initialStack = info.isVip ? Number(info.vipStack) : currentUser.coins;
 
-    function detachRoomListeners() {
-      if (roomUnsub) roomUnsub();
-      if (handUnsub) handUnsub();
-      roomUnsub = null; handUnsub = null;
-      clearInterval(watchdogTimer); clearTimeout(offlineTimer);
+      await fb.mod.set(fb.mod.ref(fb.db, `roomAccess/${rid}/${uid}`), { ok: true });
+      await fb.mod.update(fb.mod.ref(fb.db), {
+        // Late joiner waits until next game (no money deducted)
+        [`rooms/${rid}/seats/${uid}`]: {
+          uid, seat: seatIdx, name: currentUser.name, avatar: currentUser.avatar,
+          coins: currentUser.coins, stack: initialStack, tung: 0,
+          status: inProgress ? "waiting_next" : "active", autoPlay: false, isBot: false
+        },
+        [`rooms/${rid}/ledger/${uid}`]: { name: currentUser.name, stack: initialStack, status: inProgress ? "waiting_next" : "active" }
+      });
+      activeRoomId = rid; closeModal("modal-join-room"); enterOnlineRoom(rid);
     }
 
     function enterOnlineRoom(roomId) {
-      detachRoomListeners();
+      if (roomUnsub) roomUnsub(); if (handUnsub) handUnsub(); clearInterval(watchdogTimer);
       mode = "online"; activeRoomId = roomId; myHand = []; selectedCard = null;
       showScreen("screen-table");
       const uid = fb.auth.currentUser.uid;
-      roomUnsub = fb.mod.onValue(fb.mod.ref(fb.db, `rooms/${roomId}`), async (snap) => {
+      roomUnsub = fb.mod.onValue(fb.mod.ref(fb.db, `rooms/${roomId}`), (snap) => {
         if (!snap.exists()) { leaveTable(); return; }
         roomData = snap.val();
-        const seats = safeObj(roomData.seats);
-        const activeHumans = Object.values(seats).filter((s) => s && s.status === "active" && !s.isBot);
-        if (activeHumans.length === 0 && roomData.hostUid === uid) {
-          await cleanupEmptyRoomIfNeeded(roomId);
-          return;
-        }
         renderTable();
       });
       handUnsub = fb.mod.onValue(fb.mod.ref(fb.db, `roomHands/${roomId}/${uid}`), (snap) => {
@@ -1132,157 +658,101 @@
 
     async function leaveTable() {
       const rid = activeRoomId;
-      detachRoomListeners();
-      if (mode === "online" && fb && fb.auth.currentUser && rid) {
-        await fb.mod.update(fb.mod.ref(fb.db, `rooms/${rid}/seats/${fb.auth.currentUser.uid}`), { status: "offline" }).catch(() => {});
-        await cleanupEmptyRoomIfNeeded(rid);
+      if (roomUnsub) roomUnsub(); if (handUnsub) handUnsub(); clearInterval(watchdogTimer);
+      if (mode === "online" && fb?.auth.currentUser && rid && roomData) {
+        const uid = fb.auth.currentUser.uid;
+        const meta = safeObj(roomData.meta);
+        const seat = roomData.seats?.[uid];
+        const wasPlaying = seat && seat.status === "active" && ["r1_4", "r5", "r6"].includes(meta.phase);
+        await fb.mod.update(fb.mod.ref(fb.db), {
+          [`rooms/${rid}/seats/${uid}/status`]: wasPlaying ? "forfeited" : "offline",
+          [`rooms/${rid}/ledger/${uid}/status`]: "left"
+        }).catch(() => {});
+        const sSnap = await fb.mod.get(fb.mod.ref(fb.db, `rooms/${rid}/seats`));
+        const activeHumans = Object.values(safeObj(sSnap.val())).filter((s) => s && !s.isBot && s.status !== "offline" && s.status !== "forfeited");
+        if (activeHumans.length === 0) {
+          await fb.mod.update(fb.mod.ref(fb.db), { [`rooms/${rid}`]: null, [`roomList/${rid}`]: null, [`roomSecrets/${rid}`]: null, [`roomAccess/${rid}`]: null, [`roomHands/${rid}`]: null }).catch(() => {});
+        }
       }
       mode = "offline"; activeRoomId = null; roomData = null; myHand = [];
-      closeModal("modal-winner");
-      showScreen("screen-lobby");
+      closeModal("modal-winner"); showScreen("screen-lobby");
     }
 
-    // ==================== OFFLINE AI (FIXED 50 COINS) ====================
-    function startOfflineAI() {
-      if (Number(currentUser.coins || 0) < 50) {
-        return toast("ត្រូវការយ៉ាងហោច 50 កាក់ដើម្បីលេងជាមួយ AI Bot!", true);
-      }
-      detachRoomListeners();
-      closeModal("modal-auth");
-      mode = "offline"; activeRoomId = "AI"; activeStake = 50;
-      const myUid = currentUser.uid || "guest";
-      roomData = {
-        hostUid: myUid,
-        meta: { stake: 50, isVip: false, vipStack: 0, timer: 20, phase: "waiting", round: 0, turnOrder: [], turnUid: "", highestUid: "", highestCard: "", r5TopUid: "", r5LastKopUid: "", r5Victims: [], seqCounter: 0 },
-        seats: {
-          [myUid]: { uid: myUid, seat: 0, name: currentUser.name, avatar: currentUser.avatar, coins: currentUser.coins, tung: 0, status: "active", isBot: false },
-          bot_1: { uid: "bot_1", seat: 1, name: "Bot 1", avatar: 1, coins: 5000, tung: 0, status: "active", isBot: true },
-          bot_2: { uid: "bot_2", seat: 2, name: "Bot 2", avatar: 2, coins: 5000, tung: 0, status: "active", isBot: true },
-          bot_3: { uid: "bot_3", seat: 3, name: "Bot 3", avatar: 3, coins: 5000, tung: 0, status: "active", isBot: true }
-        },
-        plays: {}
-      };
-      showScreen("screen-table");
-      dealNewMatch();
-    }
-
-    // ==================== CORE GAME ENGINE (SAME FAIR RULE) ====================
+    // ==================== GAME ENGINE + ONLINE BOT & AUTO-PLAY ====================
     const getValidSeats = () => Object.values(safeObj(roomData?.seats)).filter((s) => s && s.uid && s.status !== "offline").sort((a, b) => Number(a.seat || 0) - Number(b.seat || 0));
     const rotateOrder = (uids, startUid) => { const i = uids.indexOf(startUid); return i <= 0 ? uids : [...uids.slice(i), ...uids.slice(0, i)]; };
     const getLeaderState = (meta, uid) => !(meta.highestUid && meta.highestCard && meta.highestCard !== "HIDDEN") && meta.turnUid === uid;
     const getBeatingCards = (hand, highestCard) => { const top = parseCard(highestCard); return top ? hand.filter((c) => { const p = parseCard(c); return p && p.suit === top.suit && p.val > top.val; }) : []; };
 
     async function dealNewMatch() {
-      const validSeats = getValidSeats();
-      if (validSeats.length < 2) return toast("ត្រូវការយ៉ាងហោច 2 នាក់", true);
-      const stake = Number(roomData.meta?.stake || 50);
-      const isVip = Boolean(roomData.meta?.isVip);
-      for (const s of validSeats) {
-        if (s.isBot) continue;
-        const pool = isVip ? Number(s.stack || 0) : Number(s.coins || 0);
-        if (pool < stake) {
-          toast(`${s.name} មិនមានកាក់គ្រប់គ្រាន់សម្រាប់លេងបន្តទេ!`, true);
-          return;
-        }
-      }
-      const uids = validSeats.map((s) => s.uid);
-      const firstLeadUid = roomData.meta?.lastWinnerUid && uids.includes(roomData.meta.lastWinnerUid) ? roomData.meta.lastWinnerUid : uids[0];
-      const turnOrder = rotateOrder(uids, firstLeadUid);
-      const deck = buildDeck();
-      const dealt = {};
-      validSeats.forEach((s, i) => { dealt[s.uid] = sortCards(deck.slice(i * 6, i * 6 + 6)); });
+      const seats = safeObj(roomData.seats);
+      const participants = Object.values(seats).filter((s) => s && (s.isBot || s.status === "active" || s.status === "waiting_next"));
+      if (participants.length < 2) return toast("ត្រូវការយ៉ាងហោច 2 នាក់", true);
+      const uids = participants.map((s) => s.uid);
+      const turnOrder = rotateOrder(uids, uids[0]);
+      const deck = buildDeck(), dealt = {};
+      participants.forEach((s, i) => { dealt[s.uid] = sortCards(deck.slice(i * 6, i * 6 + 6)); });
       const dealId = "d_" + Date.now();
       const nextMeta = {
-        stake, isVip, vipStack: Number(roomData.meta?.vipStack || 0), timer: Number(roomData.meta?.timer || 20),
-        phase: "r1_4", dealId, round: 1, turnOrder, turnUid: firstLeadUid, firstLeadUid,
+        ...safeObj(roomData.meta), phase: "r1_4", dealId, round: 1, turnOrder, turnUid: turnOrder[0],
         turnDeadline: serverNow() + 20000, highestUid: "", highestCard: "", r5TopUid: "", r5LastKopUid: "", r5Victims: [], tableCards: {}, seqCounter: 0
       };
       hostBotHands = {};
-      validSeats.forEach((s) => {
-        s.tung = 0; s.status = "active";
+      const patch = { [`rooms/${activeRoomId}/plays`]: null, [`rooms/${activeRoomId}/meta`]: nextMeta };
+      for (const s of participants) {
         if (s.isBot) hostBotHands[s.uid] = dealt[s.uid];
-        else if (s.uid === currentUser.uid) myHand = dealt[s.uid];
-      });
-      if (mode === "offline") {
-        roomData.meta = nextMeta; roomData.plays = {}; selectedCard = null; r5ShowCard = null;
-        closeModal("modal-winner"); renderTable(); scheduleOfflineBotIfNeeded(); return;
+        else if (mode === "online") await fb.mod.set(fb.mod.ref(fb.db, `roomHands/${activeRoomId}/${s.uid}`), { cards: dealt[s.uid], dealId });
+        else myHand = dealt[s.uid];
+        patch[`rooms/${activeRoomId}/seats/${s.uid}/status`] = "active";
+        patch[`rooms/${activeRoomId}/seats/${s.uid}/tung`] = 0;
+        patch[`rooms/${activeRoomId}/seats/${s.uid}/autoPlay`] = false;
       }
-      for (const s of validSeats) {
-        if (!s.isBot) await fb.mod.set(fb.mod.ref(fb.db, `roomHands/${activeRoomId}/${s.uid}`), { cards: dealt[s.uid], dealId });
-      }
-      await fb.mod.update(fb.mod.ref(fb.db), { [`rooms/${activeRoomId}/plays`]: null, [`rooms/${activeRoomId}/meta`]: nextMeta });
+      if (mode === "online") await fb.mod.update(fb.mod.ref(fb.db), patch);
+      else { roomData.meta = nextMeta; renderTable(); }
       closeModal("modal-winner");
     }
 
     async function executeMove(uid, action, cardCode, hiddenCode = null) {
       if (!roomData || actionBusy) return;
-      const meta = safeObj(roomData.meta);
-      const r = Number(meta.round || 0);
-      const isBot = Boolean(roomData.seats?.[uid]?.isBot);
-      const hand = isBot ? (hostBotHands[uid] || []) : myHand;
+      const meta = safeObj(roomData.meta), r = Number(meta.round || 0);
+      const seat = roomData.seats?.[uid];
+      const isBot = Boolean(seat?.isBot || seat?.autoPlay);
+      const hand = seat?.isBot ? (hostBotHands[uid] || []) : myHand;
       if (!hand.length) return;
-      const isLeader = getLeaderState(meta, uid);
-      if (isLeader && action === "fold") return;
-      const seatTung = Number(roomData.seats?.[uid]?.tung || 0);
-      const beatsInMove = !isLeader ? getBeatingCards(hand, meta.highestCard) : [];
-      if (meta.phase === "r1_4" && !isLeader && seatTung === 0 && beatsInMove.length > 0 && action === "fold") {
-        return toast("មិនទាន់បានទុង! ត្រូវតែស៊ី/កាប់ ហាមផ្កាប់!", true);
-      }
+
       const remaining = [...hand];
       const idx = remaining.indexOf(action === "hide" && hiddenCode ? hiddenCode : cardCode);
       if (idx >= 0) remaining.splice(idx, 1);
 
       const faceUp = ["lead", "beat", "kup", "reveal"].includes(action);
       const seq = Number(meta.seqCounter || 0) + 1;
-      const playRec = { uid, name: roomData.seats?.[uid]?.name || "Player", action, card: faceUp ? cardCode : "HIDDEN", faceUp, seq };
+      const playRec = { uid, name: seat?.name || "Player", action, card: faceUp ? cardCode : "HIDDEN", faceUp, seq };
       const order = toList(meta.turnOrder).filter((id) => roomData.seats?.[id]?.status === "active");
       const nextUid = order[order.indexOf(uid) + 1] || "";
 
       let highestUid = meta.highestUid || "", highestCard = meta.highestCard || "";
-      let r5TopUid = meta.r5TopUid || "", r5TopCard = meta.r5TopCard || "", r5LastKopUid = meta.r5LastKopUid || "", r5Victims = toList(meta.r5Victims);
       if (faceUp) {
         const p = parseCard(cardCode), h = parseCard(highestCard);
-        if (!h) { highestUid = uid; highestCard = cardCode; if (meta.phase === "r5") { r5TopUid = uid; r5TopCard = cardCode; } }
-        else if (p.suit === h.suit && p.val > h.val) {
-          if (meta.phase === "r5") {
-            if (highestUid && !r5Victims.includes(highestUid)) r5Victims = [...r5Victims, highestUid];
-            r5TopUid = uid; r5TopCard = cardCode; r5LastKopUid = uid;
-          }
-          highestUid = uid; highestCard = cardCode;
-        }
+        if (!h || (p.suit === h.suit && p.val > h.val)) { highestUid = uid; highestCard = cardCode; }
       }
 
-      if (mode === "offline") {
-        if (isBot) hostBotHands[uid] = remaining; else myHand = remaining;
-        meta.tableCards = { ...safeObj(meta.tableCards), [uid]: playRec };
-        meta.seqCounter = seq; meta.highestUid = highestUid; meta.highestCard = highestCard;
-        meta.r5TopUid = r5TopUid; meta.r5TopCard = r5TopCard; meta.r5LastKopUid = r5LastKopUid; meta.r5Victims = r5Victims;
-        meta.turnUid = nextUid; selectedCard = null; r5ShowCard = null; renderTable();
-        if (!nextUid) setTimeout(() => advanceAfterRound(r, meta.dealId), 700);
-        else scheduleOfflineBotIfNeeded();
-        return;
+      if (mode === "online") {
+        actionBusy = true;
+        try {
+          const patch = {
+            [`rooms/${activeRoomId}/meta/tableCards/${uid}`]: playRec,
+            [`rooms/${activeRoomId}/meta/seqCounter`]: seq,
+            [`rooms/${activeRoomId}/meta/highestUid`]: highestUid,
+            [`rooms/${activeRoomId}/meta/highestCard`]: highestCard,
+            [`rooms/${activeRoomId}/meta/turnUid`]: nextUid,
+            [`rooms/${activeRoomId}/meta/turnDeadline`]: serverNow() + 20000
+          };
+          if (!seat?.isBot) patch[`roomHands/${activeRoomId}/${uid}/cards`] = remaining;
+          await fb.mod.update(fb.mod.ref(fb.db), patch);
+          if (seat?.isBot) hostBotHands[uid] = remaining;
+          if (!nextUid) setTimeout(() => advanceAfterRound(r, meta.dealId), 700);
+        } finally { actionBusy = false; }
       }
-
-      actionBusy = true;
-      try {
-        const patch = {
-          [`rooms/${activeRoomId}/meta/tableCards/${uid}`]: playRec,
-          [`rooms/${activeRoomId}/meta/seqCounter`]: seq,
-          [`rooms/${activeRoomId}/meta/highestUid`]: highestUid,
-          [`rooms/${activeRoomId}/meta/highestCard`]: highestCard,
-          [`rooms/${activeRoomId}/meta/r5TopUid`]: r5TopUid,
-          [`rooms/${activeRoomId}/meta/r5TopCard`]: r5TopCard,
-          [`rooms/${activeRoomId}/meta/r5LastKopUid`]: r5LastKopUid,
-          [`rooms/${activeRoomId}/meta/r5Victims`]: r5Victims,
-          [`rooms/${activeRoomId}/meta/turnUid`]: nextUid,
-          [`rooms/${activeRoomId}/meta/turnDeadline`]: serverNow() + 20000
-        };
-        if (!isBot) patch[`roomHands/${activeRoomId}/${uid}/cards`] = remaining;
-        await fb.mod.update(fb.mod.ref(fb.db), patch);
-        if (isBot) hostBotHands[uid] = remaining;
-        selectedCard = null; r5ShowCard = null;
-        if (!nextUid) setTimeout(() => advanceAfterRound(r, meta.dealId), 700);
-      } finally { actionBusy = false; renderTable(); }
     }
 
     async function advanceAfterRound(expectedRound, expectedDealId) {
@@ -1290,300 +760,225 @@
       isAdvancing = true;
       try {
         const meta = safeObj(roomData.meta);
-        if (Number(meta.round) !== Number(expectedRound) || meta.dealId !== expectedDealId || meta.phase === "ended") return;
-        const r = Number(meta.round || 0), seats = safeObj(roomData.seats);
-        if (r >= 1 && r <= 4) {
-          const w = meta.highestUid;
-          const nextTung = Number(seats[w]?.tung || 0) + 1;
-          const active = Object.values(seats).filter((s) => s && s.status === "active");
-          let survivors = active.map((s) => s.uid);
-          const elim = {};
-          if (r === 4) {
-            survivors = [];
-            active.forEach((s) => { if ((s.uid === w ? nextTung : Number(s.tung || 0)) >= 1) survivors.push(s.uid); else elim[s.uid] = "eliminated"; });
-          }
-          if (r === 4 && survivors.length === 1) { await finishMatch(w, "លើយ! (ឈ្នះដាច់ ៤ ជុំ)", false, "", true); return; }
-          const nextOrder = rotateOrder(survivors, w);
-          const patch = {
+        if (Number(meta.round) !== Number(expectedRound) || meta.dealId !== expectedDealId) return;
+        const r = Number(meta.round), seats = safeObj(roomData.seats);
+        if (r < 6) {
+          const w = meta.highestUid || Object.keys(seats)[0];
+          const active = Object.values(seats).filter((s) => s.status === "active").map((s) => s.uid);
+          const nextOrder = rotateOrder(active, w);
+          await fb.mod.update(fb.mod.ref(fb.db), {
             [`rooms/${activeRoomId}/meta/round`]: r + 1,
-            [`rooms/${activeRoomId}/meta/phase`]: r + 1 === 5 ? "r5" : "r1_4",
+            [`rooms/${activeRoomId}/meta/phase`]: r + 1 === 5 ? "r5" : r + 1 === 6 ? "r6" : "r1_4",
             [`rooms/${activeRoomId}/meta/turnOrder`]: nextOrder,
             [`rooms/${activeRoomId}/meta/turnUid`]: nextOrder[0] || "",
+            [`rooms/${activeRoomId}/meta/turnDeadline`]: serverNow() + 20000,
             [`rooms/${activeRoomId}/meta/highestUid`]: "", [`rooms/${activeRoomId}/meta/highestCard`]: "", [`rooms/${activeRoomId}/meta/tableCards`]: {}
-          };
-          if (mode === "offline") {
-            seats[w].tung = nextTung;
-            Object.entries(elim).forEach(([u, st]) => { if (seats[u]) seats[u].status = st; });
-            Object.assign(roomData.meta, { round: r + 1, phase: r + 1 === 5 ? "r5" : "r1_4", turnOrder: nextOrder, turnUid: nextOrder[0] || "", highestUid: "", highestCard: "", tableCards: {} });
-            renderTable(); scheduleOfflineBotIfNeeded(); return;
+          });
+        } else {
+          const winnerUid = meta.highestUid;
+          const stake = Number(meta.stake || 50), isVip = Boolean(meta.isVip);
+          const patch = { [`rooms/${activeRoomId}/meta/phase`]: "ended", [`rooms/${activeRoomId}/meta/settlement`]: { winnerUid, deltas: {} } };
+          let pot = 0;
+          for (const s of Object.values(seats)) {
+            if (!s || s.uid === winnerUid || s.status === "waiting_next") continue;
+            // Both active and mid-game forfeited players pay winner
+            pot += stake;
+            const nextStack = Math.max(0, Number(s.stack || 0) - stake);
+            patch[`rooms/${activeRoomId}/seats/${s.uid}/stack`] = nextStack;
+            patch[`rooms/${activeRoomId}/ledger/${s.uid}/stack`] = nextStack;
+            patch[`rooms/${activeRoomId}/meta/settlement/deltas/${s.uid}`] = -stake;
           }
-          patch[`rooms/${activeRoomId}/seats/${w}/tung`] = nextTung;
-          Object.entries(elim).forEach(([u, st]) => { patch[`rooms/${activeRoomId}/seats/${u}/status`] = st; });
+          const winStack = Number(seats[winnerUid]?.stack || 0) + pot;
+          patch[`rooms/${activeRoomId}/seats/${winnerUid}/stack`] = winStack;
+          patch[`rooms/${activeRoomId}/ledger/${winnerUid}/stack`] = winStack;
+          patch[`rooms/${activeRoomId}/meta/settlement/deltas/${winnerUid}`] = pot;
           await fb.mod.update(fb.mod.ref(fb.db), patch);
-        } else if (r === 5) {
-          const w = meta.r5TopUid || meta.highestUid;
-          const nextOrder = rotateOrder(Object.values(seats).filter((s) => s.status === "active").map((s) => s.uid), w);
-          if (mode === "offline") { Object.assign(roomData.meta, { round: 6, phase: "r6", turnOrder: nextOrder, turnUid: nextOrder[0] || "", highestUid: "", highestCard: "", tableCards: {} }); renderTable(); scheduleOfflineBotIfNeeded(); return; }
-          await fb.mod.update(fb.mod.ref(fb.db), { [`rooms/${activeRoomId}/meta/round`]: 6, [`rooms/${activeRoomId}/meta/phase`]: "r6", [`rooms/${activeRoomId}/meta/turnOrder`]: nextOrder, [`rooms/${activeRoomId}/meta/turnUid`]: nextOrder[0] || "", [`rooms/${activeRoomId}/meta/highestUid`]: "", [`rooms/${activeRoomId}/meta/highestCard`]: "", [`rooms/${activeRoomId}/meta/tableCards`]: {} });
-        } else if (r === 6) {
-          const w = meta.highestUid, lastKop = meta.r5LastKopUid || "", victims = toList(meta.r5Victims);
-          const isLong = Boolean(lastKop && lastKop !== w && victims.includes(w));
-          await finishMatch(w, isLong ? "🔥 ឡង! សង ២ ដង!" : "ឈ្នះជុំ ៦", isLong, isLong ? lastKop : "", false);
         }
       } finally { isAdvancing = false; }
     }
 
-    async function finishMatch(winnerUid, reason, isLong, longLoserUid, isLoy = false) {
-      const meta = safeObj(roomData.meta), stake = Number(meta.stake || 50), isVip = Boolean(meta.isVip);
-      const seats = safeObj(roomData.seats), deltas = {};
-      let pot = 0;
-      for (const s of Object.values(seats)) {
-        if (!s || !s.uid || s.uid === winnerUid) continue;
-        const pay = (isLoy || (isLong && s.uid === longLoserUid)) ? stake * 2 : stake;
-        deltas[s.uid] = -pay; pot += pay;
-        if (isVip) s.stack = Math.max(0, Number(s.stack || 0) - pay);
-      }
-      deltas[winnerUid] = pot;
-      if (isVip && seats[winnerUid]) seats[winnerUid].stack = Number(seats[winnerUid].stack || 0) + pot;
-      const settlement = { winnerUid, reason, isLong, isLoy, deltas };
-      meta.phase = "ended"; meta.lastWinnerUid = winnerUid; meta.settlement = settlement;
-
-      if (!isVip) {
-        const myDelta = Number(deltas[currentUser.uid] || 0);
-        if (myDelta !== 0) await persistUserPatch({ coins: Math.max(0, Number(currentUser.coins || 0) + myDelta) });
-      }
-      if (mode === "online" && fb) {
-        await fb.mod.update(fb.mod.ref(fb.db), { [`rooms/${activeRoomId}/meta/phase`]: "ended", [`rooms/${activeRoomId}/meta/lastWinnerUid`]: winnerUid, [`rooms/${activeRoomId}/meta/settlement`]: settlement });
-      }
-      renderTable();
-      const card = document.getElementById("winner-modal-card");
-      card.classList.toggle("winner-card-long", Boolean(isLong || isLoy));
-      document.getElementById("winner-title").textContent = isLoy ? "🔥 លើយ! 2×!" : isLong ? "🔥 ឡង! 2×!" : "🏆 អ្នកឈ្នះ!";
-      document.getElementById("winner-name").textContent = seats[winnerUid]?.name || "Winner";
-      document.getElementById("winner-sub").textContent = reason;
-      document.getElementById("winner-payouts").innerHTML = Object.entries(deltas).map(([u, d]) => `<div>${seats[u]?.name || u}: <b style="color:${d >= 0 ? "#4ade80" : "#fb7185"}">${d >= 0 ? "+" : ""}${fmtCoins(d)}</b></div>`).join("");
-      openModal("modal-winner");
-    }
-
-    function scheduleOfflineBotIfNeeded() {
-      clearTimeout(offlineTimer);
-      if (mode !== "offline" || !roomData) return;
+    // FIX: HOST NOW RUNS AI BOTS & AUTO-PLAY TIMEOUTS IN ONLINE ROOMS
+    let botBusy = false;
+    async function onlineWatchdogTick() {
+      if (mode !== "online" || !roomData || !fb?.auth.currentUser || botBusy) return;
       const meta = safeObj(roomData.meta);
       if (!["r1_4", "r5", "r6"].includes(meta.phase)) return;
-      const uid = meta.turnUid;
-      if (!uid || !roomData.seats?.[uid]?.isBot) return;
-      offlineTimer = setTimeout(() => {
-        const hand = hostBotHands[uid] || [];
-        if (!hand.length) return;
-        const isLeader = getLeaderState(meta, uid);
-        if (meta.phase === "r6") executeMove(uid, "reveal", hand[0]);
-        else if (isLeader) executeMove(uid, "lead", hand[hand.length - 1]);
-        else {
-          const beats = getBeatingCards(hand, meta.highestCard);
-          if (beats.length) executeMove(uid, meta.phase === "r5" ? "kup" : "beat", beats[0]);
-          else executeMove(uid, meta.phase === "r5" ? "hide" : "fold", hand[0], hand[0]);
-        }
-      }, 650);
-    }
+      const myUid = fb.auth.currentUser.uid, isHost = roomData.hostUid === myUid;
+      const turnUid = meta.turnUid;
+      if (!turnUid && isHost) { await advanceAfterRound(meta.round, meta.dealId); return; }
+      const seat = roomData.seats?.[turnUid];
+      if (!seat) return;
 
-    function onlineWatchdogTick() {
-      if (mode !== "online" || !roomData || !fb || !fb.auth.currentUser) return;
-      const meta = safeObj(roomData.meta);
-      if (!meta.turnUid && roomData.hostUid === fb.auth.currentUser.uid && !isAdvancing) {
-        advanceAfterRound(meta.round, meta.dealId);
+      // Turn on Auto-Play when timer expires
+      if (turnUid === myUid && !seat.autoPlay && serverNow() > Number(meta.turnDeadline || 0)) {
+        await fb.mod.update(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${myUid}`), { autoPlay: true });
+        toast("អស់នាទី! AI កំពុងលេងជំនួសអ្នក...");
+        return;
+      }
+
+      // Execute move for Bot (by Host) or Auto-Play (by Owner)
+      if ((seat.isBot && isHost) || (seat.autoPlay && turnUid === myUid)) {
+        botBusy = true;
+        try {
+          const hand = seat.isBot ? (hostBotHands[turnUid] || []) : myHand;
+          if (hand.length) {
+            const isLeader = getLeaderState(meta, turnUid);
+            const beats = !isLeader ? getBeatingCards(hand, meta.highestCard) : [];
+            if (meta.phase === "r6") await executeMove(turnUid, "reveal", hand[0]);
+            else if (isLeader) await executeMove(turnUid, "lead", hand[hand.length - 1]);
+            else if (beats.length) await executeMove(turnUid, meta.phase === "r5" ? "kup" : "beat", beats[0]);
+            else await executeMove(turnUid, meta.phase === "r5" ? "hide" : "fold", hand[0], hand[0]);
+          }
+        } finally { botBusy = false; }
       }
     }
 
     function renderTable() {
       if (!roomData) return;
       const meta = safeObj(roomData.meta), myUid = currentUser.uid, isHost = roomData.hostUid === myUid;
+      const mySeat = roomData.seats?.[myUid];
       document.getElementById("tb-room-id-btn").textContent = "ID: " + (activeRoomId || "----");
-      document.getElementById("tb-mode-badge").textContent = mode === "online" ? (meta.isVip ? "👑 VIP" : "ONLINE") : "AI 50";
+      document.getElementById("tb-mode-badge").textContent = meta.isVip ? "👑 VIP" : "ONLINE";
       document.getElementById("tb-stake-pill").textContent = "● " + fmtCoins(meta.stake || 50);
       document.getElementById("tb-round-pill").textContent = `ជុំ ${meta.round || 0}/6`;
+
+      // Show TABLE STACK in VIP room instead of outside coins!
+      document.getElementById("me-mini-name").textContent = currentUser.name;
+      document.getElementById("me-mini-coins").textContent = "● " + fmtCoins(meta.isVip ? (mySeat?.stack ?? meta.vipStack ?? 0) : currentUser.coins);
+      document.getElementById("btn-stop-auto").classList.toggle("hidden", !mySeat?.autoPlay);
 
       const validSeats = getValidSeats();
       document.getElementById("waiting-overlay").classList.toggle("hidden", meta.phase !== "waiting");
       document.getElementById("waiting-count").textContent = `${validSeats.length}/6 នាក់`;
       document.getElementById("btn-add-bot").classList.toggle("hidden", !(isHost && validSeats.length < 6));
       document.getElementById("btn-start-match").classList.toggle("hidden", !(isHost && validSeats.length >= 2));
-      document.getElementById("waiting-guest-note").classList.toggle("hidden", isHost);
 
-      const coords = { 2: [[50, 90], [50, 12]], 3: [[50, 90], [15, 32], [85, 32]], 4: [[50, 90], [12, 50], [50, 12], [88, 50]], 5: [[50, 90], [12, 62], [22, 18], [78, 18], [88, 62]], 6: [[50, 90], [12, 66], [12, 26], [50, 10], [88, 26], [88, 66]] };
+      const coords = { 2: [[50,90],[50,12]], 3: [[50,90],[15,32],[85,32]], 4: [[50,90],[12,50],[50,12],[88,50]], 5: [[50,90],[12,62],[22,18],[78,18],[88,62]], 6: [[50,90],[12,66],[12,26],[50,10],[88,26],[88,66]] };
       const mePos = validSeats.findIndex((s) => s.uid === myUid);
       const ordered = mePos > 0 ? [...validSeats.slice(mePos), ...validSeats.slice(0, mePos)] : validSeats;
       document.getElementById("seats-layer").innerHTML = ordered.map((s, idx) => {
         if (s.uid === myUid) return "";
         const [x, y] = (coords[Math.min(6, Math.max(2, ordered.length))] || coords[4])[idx % 6];
-        const tung = Number(s.tung || 0);
         return `<div class="seat" style="left:${x}%;top:${y}%;">
-          <div class="seat-avatar-wrap ${tung >= 1 ? "has-tung" : ""} ${meta.turnUid === s.uid ? "active-turn" : ""} ${s.status === "eliminated" ? "eliminated" : ""}">${avatarSVG(s.avatar)}</div>
+          <div class="seat-avatar-wrap ${meta.turnUid === s.uid ? "active-turn" : ""} ${s.status === "forfeited" ? "eliminated" : ""}">${avatarSVG(s.avatar)}</div>
           <div class="seat-name">${s.name}</div>
           <div class="seat-badges">
-            ${meta.isVip ? `<span class="badge-stack">Stack ${fmtCoins(s.stack || 0)}</span>` : ""}
-            <span class="${tung >= 1 ? "badge-tung" : "badge-tung-zero"}">${tung >= 1 ? "★ " + tung : "0"}</span>
+            ${meta.isVip ? `<span class="badge-stack">${fmtCoins(s.stack ?? meta.vipStack)}</span>` : ""}
+            ${s.autoPlay ? `<span class="badge-auto">AI</span>` : ""}
+            ${s.status === "waiting_next" ? `<span class="badge-wait">រង់ចាំ</span>` : ""}
+            ${s.status === "forfeited" ? `<span class="badge-elim">បោះចោល</span>` : ""}
           </div>
         </div>`;
       }).join("");
 
       const cardsList = Object.values(safeObj(meta.tableCards)).sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0));
       document.getElementById("center-cards-row").innerHTML = cardsList.map((p) => {
-        const isFaceUp = p.faceUp !== false && p.card !== "HIDDEN";
-        const isTop = isFaceUp && meta.highestUid === p.uid && meta.highestCard === p.card;
-        return `<div class="played-slot"><div class="played-card-box ${isTop ? "is-top" : ""}">${isFaceUp ? cardSVG(p.card) : cardBackSVG("ផ្កាប់")}${isTop ? `<div class="played-badge-top">★</div>` : ""}</div><div class="played-owner">${p.name}</div></div>`;
+        const up = p.faceUp !== false && p.card !== "HIDDEN";
+        const isTop = up && meta.highestUid === p.uid && meta.highestCard === p.card;
+        return `<div class="played-slot"><div class="played-card-box ${isTop ? "is-top" : ""}">${up ? cardSVG(p.card) : cardBackSVG("ផ្កាប់")}${isTop ? `<div class="played-badge-top">★</div>` : ""}</div><div class="played-owner">${p.name}</div></div>`;
       }).join("");
 
-      const mySeat = roomData.seats?.[myUid];
-      const myTung = Number(mySeat?.tung || 0);
-      const isMyTurn = meta.turnUid === myUid && ["r1_4", "r5", "r6"].includes(meta.phase);
+      const isMyTurn = meta.turnUid === myUid && mySeat?.status === "active" && ["r1_4","r5","r6"].includes(meta.phase);
       const isLeader = getLeaderState(meta, myUid);
       const beats = isMyTurn && !isLeader ? getBeatingCards(myHand, meta.highestCard) : [];
-      const mustKup = isMyTurn && meta.phase === "r5" && !isLeader && beats.length > 0;
-      const mustBeatNoTung = isMyTurn && meta.phase === "r1_4" && !isLeader && myTung === 0 && beats.length > 0;
-      const isR5Pick = isMyTurn && meta.phase === "r5" && !isLeader && beats.length === 0 && myHand.length === 2;
-      if (mustBeatNoTung && (!selectedCard || !beats.includes(selectedCard))) selectedCard = beats[0];
+      document.getElementById("turn-status-pill").textContent =
+        mySeat?.status === "waiting_next" ? "រង់ចាំក្តារនេះចប់សិន..." : isMyTurn ? "វេនអ្នក!" : "រង់ចាំវេន...";
 
-      document.getElementById("turn-status-pill").textContent = !isMyTurn
-        ? "រង់ចាំវេន..."
-        : mustKup ? "🔥 ត្រូវតែ គប់!" : mustBeatNoTung ? "⚠️ 0 ទុង! ត្រូវតែស៊ី ហាមផ្កាប់!" : "វេនអ្នក!";
-
-      const handArea = document.getElementById("hand-cards-area");
-      handArea.classList.toggle("r5-pick-mode", isR5Pick);
-      if (isR5Pick && (!r5ShowCard || !myHand.includes(r5ShowCard))) r5ShowCard = myHand[myHand.length - 1];
-      handArea.innerHTML = myHand.map((code) => {
-        const canBeat = beats.includes(code);
-        let cls = "card-wrap";
-        if (isR5Pick) cls += r5ShowCard === code ? " r5-show-pick" : " dimmed";
-        else {
-          if (selectedCard === code) cls += " selected";
-          if ((mustKup || mustBeatNoTung) && !canBeat) cls += " dimmed";
-          else if (canBeat && isMyTurn && !isLeader) cls += " can-beat";
-        }
-        return `<div class="${cls}" data-action="pick-card" data-code="${code}">${cardSVG(code)}</div>`;
-      }).join("");
+      document.getElementById("hand-cards-area").innerHTML = myHand.map((code) =>
+        `<div class="card-wrap ${selectedCard === code ? "selected" : ""} ${beats.includes(code) && isMyTurn && !isLeader ? "can-beat" : ""}" data-action="pick-card" data-code="${code}">${cardSVG(code)}</div>`
+      ).join("");
 
       const actBar = document.getElementById("action-bar");
       if (!isMyTurn || !myHand.length) actBar.innerHTML = "";
       else if (meta.phase === "r6") actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-reveal">បើកសន្លឹកទី ៦</button>`;
-      else if (isR5Pick) actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-r5-pick" data-hide="${myHand.find((c) => c !== r5ShowCard) || myHand[0]}">រក្សា ${r5ShowCard} (ជុំ 6)</button>`;
       else if (isLeader) actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-lead" ${selectedCard ? "" : "disabled"}>ចេញផ្ងារ</button>`;
-      else if (mustKup) actBar.innerHTML = `<button class="btn btn-gold" data-action="play-kup" ${selectedCard && beats.includes(selectedCard) ? "" : "disabled"}>🔥 គប់!</button>`;
-      else if (mustBeatNoTung) actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-beat" ${selectedCard && beats.includes(selectedCard) ? "" : "disabled"}>កាប់/ស៊ី</button>`;
       else actBar.innerHTML = `${beats.includes(selectedCard) ? `<button class="btn btn-emerald" data-action="play-beat">កាប់/ស៊ី</button>` : ""}<button class="btn btn-crimson" data-action="play-fold" ${selectedCard ? "" : "disabled"}>ផ្កាប់</button>`;
     }
 
-    // ==================== EVENTS ====================
+    function renderLedger() {
+      const ledger = safeObj(roomData?.ledger);
+      document.getElementById("ledger-tbody").innerHTML = Object.values(ledger).map((x) =>
+        `<tr><td>${x.name}</td><td>${x.status}</td><td style="color:#facc15;font-weight:900;">${fmtCoins(x.stack)}</td></tr>`
+      ).join("");
+    }
+
     document.getElementById("create-is-vip").addEventListener("change", (e) => {
       document.getElementById("create-vip-stack-wrap").classList.toggle("hidden", e.target.value !== "1");
     });
 
     document.addEventListener("click", async (ev) => {
-      const target = ev.target.closest("[data-action]");
-      if (!target) return;
-      const act = target.dataset.action;
-
-      if (act === "close-modal") closeModal(target.dataset.target);
-      else if (act === "open-auth") openModal("modal-auth");
-      else if (act === "open-profile") { updateProfileUI(); openModal("modal-profile"); }
-      else if (act === "open-request") { renderMyRequests(); openModal("modal-request"); }
-      else if (act === "submit-request") await submitRequest();
-      else if (act === "open-admin") { renderAdminRequests(); renderAdminUsers(); openModal("modal-admin"); }
-      else if (act === "admin-tab") {
-        const isReq = target.dataset.tab === "req";
-        document.getElementById("admin-tab-req").classList.toggle("active", isReq);
-        document.getElementById("admin-tab-users").classList.toggle("active", !isReq);
+      const t = ev.target.closest("[data-action]"); if (!t) return;
+      const a = t.dataset.action;
+      if (a === "close-modal") closeModal(t.dataset.target);
+      else if (a === "open-auth") openModal("modal-auth");
+      else if (a === "open-profile") openModal("modal-profile");
+      else if (a === "open-request") { renderMyRequests(); openModal("modal-request"); }
+      else if (a === "open-admin") { renderAdminRequests(); renderAdminUsers(); openModal("modal-admin"); }
+      else if (a === "open-ledger") { renderLedger(); openModal("modal-ledger"); }
+      else if (a === "stop-auto-play") {
+        await fb.mod.update(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${currentUser.uid}`), { autoPlay: false });
+        toast("បានបញ្ឈប់ AI លេងជំនួស!");
+      } else if (a === "submit-request") {
+        const type = document.getElementById("req-type").value, amount = Math.max(1, Number(document.getElementById("req-amount").value || 1));
+        const id = "req_" + Date.now();
+        await fb.mod.set(fb.mod.ref(fb.db, `adminRequests/${id}`), { id, uid: currentUser.uid, name: currentUser.name, type, amount, status: "pending" });
+        toast("បានផ្ញើសំណើ!");
+      } else if (a === "admin-approve") {
+        const r = allRequests[t.dataset.req];
+        const amt = Math.max(0, Number(document.getElementById("custom-amt-" + r.id)?.value ?? r.amount));
+        const uSnap = await fb.mod.get(fb.mod.ref(fb.db, `users/${r.uid}`));
+        const u = safeObj(uSnap.val()), patch = {};
+        if (r.type === "coins") patch.coins = Number(u.coins || 0) + amt;
+        if (r.type === "vip1Time") patch.vip1Time = Number(u.vip1Time || 0) + amt;
+        if (r.type === "vip1Day") patch.vip1DayUntil = Math.max(Number(u.vip1DayUntil || 0), serverNow()) + amt * 86400000;
+        await fb.mod.update(fb.mod.ref(fb.db, `users/${r.uid}`), patch);
+        await fb.mod.update(fb.mod.ref(fb.db, `adminRequests/${r.id}`), { status: "approved" });
+        toast("បានបញ្ចូលជូនសមាជិក!");
+      } else if (a === "admin-reject") {
+        await fb.mod.update(fb.mod.ref(fb.db, `adminRequests/${t.dataset.req}`), { status: "rejected" });
+      } else if (a === "admin-vip1") {
+        const u = safeObj(allUsers[t.dataset.uid]);
+        await fb.mod.update(fb.mod.ref(fb.db, `users/${t.dataset.uid}`), { vip1Time: Number(u.vip1Time || 0) + 1 });
+        toast("+1 VIP 1-Time Card");
+      } else if (a === "admin-vip1d") {
+        const u = safeObj(allUsers[t.dataset.uid]);
+        await fb.mod.update(fb.mod.ref(fb.db, `users/${t.dataset.uid}`), { vip1DayUntil: Math.max(Number(u.vip1DayUntil || 0), serverNow()) + 86400000 });
+        toast("+1 VIP 1-Day Pass");
+      } else if (a === "admin-tab") {
+        const isReq = t.dataset.tab === "req";
         document.getElementById("admin-body-req").classList.toggle("hidden", !isReq);
         document.getElementById("admin-body-users").classList.toggle("hidden", isReq);
-      } else if (act === "admin-approve") await adminDecideRequest(target.dataset.req, true);
-      else if (act === "admin-reject") await adminDecideRequest(target.dataset.req, false);
-      else if (act === "admin-coin") {
-        const uid = target.dataset.uid, dir = Number(target.dataset.dir);
-        const amt = Math.max(0, Number(document.getElementById("u-delta-" + uid)?.value || 0)) * dir;
-        const u = safeObj(allUsers[uid]);
-        await fb.mod.update(fb.mod.ref(fb.db, `users/${uid}`), { coins: Math.max(0, Number(u.coins || 0) + amt) });
-        toast("បានកែប្រែកាក់!");
-      } else if (act === "admin-vip1") {
-        const uid = target.dataset.uid, u = safeObj(allUsers[uid]);
-        await fb.mod.update(fb.mod.ref(fb.db, `users/${uid}`), { vip1Time: Number(u.vip1Time || 0) + 1 });
-        toast("+1 VIP 1-Time Card");
-      } else if (act === "admin-vip1d") {
-        const uid = target.dataset.uid, u = safeObj(allUsers[uid]);
-        await fb.mod.update(fb.mod.ref(fb.db, `users/${uid}`), { vip1DayUntil: Math.max(Number(u.vip1DayUntil || 0), serverNow()) + 86400000 });
-        toast("+1 VIP 1-Day Card");
-      } else if (act === "admin-toggle-ban") {
-        const uid = target.dataset.uid, nextSt = target.dataset.status === "banned" ? "active" : "banned";
-        await fb.mod.update(fb.mod.ref(fb.db, `users/${uid}`), { status: nextSt });
-        toast("Status: " + nextSt);
-      } else if (act === "open-spin") { updateSpinUI(); openModal("modal-spin"); }
-      else if (act === "do-spin") doSpin();
-      else if (act === "go-lobby") showScreen("screen-lobby");
-      else if (act === "open-stakes") { subscribeRoomList(); renderStakes(); showScreen("screen-stakes"); }
-      else if (act === "select-stake") { activeStake = Number(target.dataset.stake || 100); isVipView = target.dataset.vip === "1"; renderRooms(); showScreen("screen-rooms"); }
-      else if (act === "refresh-rooms") subscribeRoomList();
-      else if (act === "open-create-room") { document.getElementById("create-is-vip").value = isVipView ? "1" : "0"; document.getElementById("create-vip-stack-wrap").classList.toggle("hidden", !isVipView); openModal("modal-create-room"); }
-      else if (act === "open-join-room") openModal("modal-join-room");
-      else if (act === "quick-join-room") {
-        if (target.dataset.locked === "1") { document.getElementById("join-room-id").value = target.dataset.roomId; openModal("modal-join-room"); }
-        else await joinOnlineRoom(target.dataset.roomId, "");
-      } else if (act === "submit-create-room") await createOnlineRoom();
-      else if (act === "submit-join-room") await joinOnlineRoom(document.getElementById("join-room-id").value, document.getElementById("join-room-pw").value);
-      else if (act === "start-offline") startOfflineAI();
-      else if (act === "leave-table") await leaveTable();
-      else if (act === "add-bot") {
+      } else if (a === "go-lobby") showScreen("screen-lobby");
+      else if (a === "open-stakes") { renderStakes(); showScreen("screen-stakes"); }
+      else if (a === "select-stake") { activeStake = Number(t.dataset.stake || 100); isVipView = t.dataset.vip === "1"; renderRooms(); showScreen("screen-rooms"); }
+      else if (a === "open-create-room") { document.getElementById("create-is-vip").value = isVipView ? "1" : "0"; document.getElementById("create-vip-stack-wrap").classList.toggle("hidden", !isVipView); openModal("modal-create-room"); }
+      else if (a === "open-join-room") openModal("modal-join-room");
+      else if (a === "quick-join-room") await joinOnlineRoom(t.dataset.roomId);
+      else if (a === "submit-create-room") await createOnlineRoom();
+      else if (a === "submit-join-room") await joinOnlineRoom(document.getElementById("join-room-id").value);
+      else if (a === "leave-table") await leaveTable();
+      else if (a === "add-bot") {
         const seats = safeObj(roomData.seats), cnt = Object.keys(seats).length;
-        if (cnt >= 6) return;
         const bid = "bot_" + Date.now();
-        const bSeat = { uid: bid, seat: cnt, name: "Bot " + cnt, avatar: cnt % 6, coins: 5000, stack: Number(roomData.meta?.vipStack || 1000), tung: 0, status: "active", isBot: true };
-        if (mode === "online" && fb) await fb.mod.set(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${bid}`), bSeat);
-        else { seats[bid] = bSeat; renderTable(); }
-      } else if (act === "start-match" || act === "play-again") { closeModal("modal-winner"); await dealNewMatch(); }
-      else if (act === "pick-card") {
-        const code = target.dataset.code, meta = safeObj(roomData?.meta), isLeader = getLeaderState(meta, currentUser.uid);
-        const beats = !isLeader ? getBeatingCards(myHand, meta.highestCard) : [];
-        const myTung = Number(roomData?.seats?.[currentUser.uid]?.tung || 0);
-        const mustKup = meta.phase === "r5" && !isLeader && beats.length > 0;
-        const mustBeatNoTung = meta.phase === "r1_4" && !isLeader && myTung === 0 && beats.length > 0;
-        const isR5Pick = meta.phase === "r5" && !isLeader && beats.length === 0 && myHand.length === 2;
-        if (isR5Pick) r5ShowCard = code;
-        else if ((mustKup || mustBeatNoTung) && !beats.includes(code)) return toast("ត្រូវតែជ្រើសសន្លឹកទឹកដូច ធំជាងដើម្បីស៊ី!", true);
-        else selectedCard = code;
-        renderTable();
-      } else if (act === "play-lead" && selectedCard) await executeMove(currentUser.uid, "lead", selectedCard);
-      else if (act === "play-beat" && selectedCard) await executeMove(currentUser.uid, "beat", selectedCard);
-      else if (act === "play-kup" && selectedCard) await executeMove(currentUser.uid, "kup", selectedCard);
-      else if (act === "play-fold" && selectedCard) await executeMove(currentUser.uid, "fold", selectedCard);
-      else if (act === "play-r5-pick") await executeMove(currentUser.uid, "hide", r5ShowCard, target.dataset.hide);
-      else if (act === "play-reveal" && myHand.length) await executeMove(currentUser.uid, "reveal", myHand[0]);
-      else if (act === "auth-mode") {
-        authMode = target.dataset.mode;
-        document.getElementById("auth-tab-login").classList.toggle("active", authMode === "login");
-        document.getElementById("auth-tab-signup").classList.toggle("active", authMode === "signup");
-        document.getElementById("auth-signup-fields").classList.toggle("hidden", authMode !== "signup");
-      } else if (act === "pick-avatar") {
-        authAvatarIdx = Number(target.dataset.idx || 0);
-        document.querySelectorAll(".avatar-opt").forEach((el) => el.classList.toggle("selected", Number(el.dataset.idx) === authAvatarIdx));
-      } else if (act === "auth-submit") await handleAuthSubmit();
-      else if (act === "toggle-pw") { const inp = document.getElementById(target.dataset.target); inp.type = inp.type === "password" ? "text" : "password"; }
-      else if (act === "open-settings") openModal("modal-settings");
-      else if (act === "save-reconnect") { await initFirebase(document.getElementById("settings-db-url").value.trim()); toast("Saved!"); }
-      else if (act === "sign-out") { if (fb?.auth.currentUser) await fb.mod.signOut(fb.auth); closeModal("modal-settings"); openModal("modal-auth"); }
-      else if (act === "open-rules") openModal("modal-rules");
-      else if (act === "coming-soon") toast("ឆាប់ៗនេះ!");
+        await fb.mod.set(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${bid}`), { uid: bid, seat: cnt, name: "Bot " + cnt, avatar: cnt % 6, coins: 5000, stack: Number(roomData.meta?.vipStack || 1000), tung: 0, status: "active", isBot: true });
+        await fb.mod.set(fb.mod.ref(fb.db, `rooms/${activeRoomId}/ledger/${bid}`), { name: "Bot " + cnt, stack: Number(roomData.meta?.vipStack || 1000), status: "bot" });
+      } else if (a === "start-match" || a === "play-again") { closeModal("modal-winner"); await dealNewMatch(); }
+      else if (a === "pick-card") { selectedCard = t.dataset.code; renderTable(); }
+      else if (a === "play-lead" && selectedCard) await executeMove(currentUser.uid, "lead", selectedCard);
+      else if (a === "play-beat" && selectedCard) await executeMove(currentUser.uid, "beat", selectedCard);
+      else if (a === "play-fold" && selectedCard) await executeMove(currentUser.uid, "fold", selectedCard);
+      else if (a === "play-reveal" && myHand.length) await executeMove(currentUser.uid, "reveal", myHand[0]);
+      else if (a === "auth-mode") { authMode = t.dataset.mode; document.getElementById("auth-signup-fields").classList.toggle("hidden", authMode !== "signup"); }
+      else if (a === "auth-submit") {
+        const email = document.getElementById("auth-id-input").value.trim(), pw = document.getElementById("auth-pw-input").value;
+        if (authMode === "login") await fb.mod.signInWithEmailAndPassword(fb.auth, email, pw);
+        else await fb.mod.createUserWithEmailAndPassword(fb.auth, email, pw);
+      } else if (a === "sign-out") { await fb.mod.signOut(fb.auth); closeModal("modal-settings"); openModal("modal-auth"); }
+      else if (a === "open-settings") openModal("modal-settings");
+      else if (a === "open-spin") openModal("modal-spin");
     });
 
-    function bootstrap() {
-      document.getElementById("icon-mode-catte").innerHTML = modeIconSVG("catte");
-      document.getElementById("icon-mode-tienlen").innerHTML = modeIconSVG("tienlen");
-      document.getElementById("icon-mode-siku").innerHTML = modeIconSVG("siku");
-      document.getElementById("auth-avatar-picker").innerHTML = Array.from({ length: 6 }, (_, i) => `<button type="button" class="avatar-opt ${i === 0 ? "selected" : ""}" data-action="pick-avatar" data-idx="${i}">${avatarSVG(i)}</button>`).join("");
-      buildSpinWheelSVG();
-      updateProfileUI();
-      renderStakes();
-      updateSpinUI();
-      setInterval(updateSpinUI, 1000);
-      initFirebase();
-    }
-    bootstrap();
+    initFirebase();
   </script>
 </body>
 </html>
