@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kwan Card Play v2.3 — បៀរកាតេ (Catte)</title>
+  <title>Kwan Card Play v2.4 — បៀរកាតេ (Catte)</title>
   <style>
     :root {
       --bg-deep: #072a1f;
@@ -97,12 +97,10 @@
     .me-info-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.75); border: 1px solid rgba(250,204,21,0.45); border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12px; font-weight: 800; }
     .turn-status-pill { background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 4px 14px; font-size: 12px; font-weight: 800; }
     .hand-cards-area { display: flex; align-items: flex-end; justify-content: center; min-height: 112px; padding-top: 14px; width: 100%; }
-    .hand-cards-area.r5-pick-mode { gap: 18px; }
     .card-wrap { position: relative; width: 72px; height: 100px; border-radius: 9px; background: #fff; cursor: pointer; margin-left: -14px; flex-shrink: 0; transition: transform 0.14s ease; }
     .card-wrap:first-child { margin-left: 0; }
     .card-wrap.selected { transform: translateY(-20px) scale(1.06); box-shadow: 0 0 0 3px #facc15; z-index: 20; }
     .card-wrap.can-beat { box-shadow: 0 0 0 2.5px #4ade80; }
-    .card-wrap.r5-show-pick { transform: translateY(-10px); box-shadow: 0 0 0 3.5px #34d399; }
     .card-wrap.dimmed { filter: brightness(0.72) saturate(0.75); }
     .action-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 40px; flex-wrap: wrap; }
 
@@ -262,7 +260,7 @@
   <!-- MODAL: AUTH -->
   <div id="modal-auth" class="modal-backdrop open">
     <div class="modal-card">
-      <div class="modal-header"><h3 class="modal-title">KWAN CARD PLAY v2.3</h3><button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button></div>
+      <div class="modal-header"><h3 class="modal-title">KWAN CARD PLAY v2.4</h3><button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button></div>
       <div class="tab-row">
         <button class="tab-btn active" id="auth-tab-login" data-action="auth-mode" data-mode="login">Login</button>
         <button class="tab-btn" id="auth-tab-signup" data-action="auth-mode" data-mode="signup">Sign Up</button>
@@ -366,6 +364,9 @@
       <div class="modal-header"><h3 class="modal-title">👤 ព័ត៌មានអ្នកលេង</h3><button class="btn-close" data-action="close-modal" data-target="modal-profile">✕</button></div>
       <div id="profile-big-name" style="font-size:19px;font-weight:900;"></div>
       <div id="profile-big-vip" style="font-size:13px;color:#f5d0fe;"></div>
+      <input class="field-input" id="profile-edit-name" type="text" placeholder="Display Name">
+      <input class="field-input" id="profile-edit-handle" type="text" placeholder="App ID Handle">
+      <button class="btn btn-gold" data-action="save-profile">រក្សាទុកឈ្មោះ</button>
     </div>
   </div>
 
@@ -464,7 +465,13 @@
     async function persistUserPatch(patch) {
       Object.assign(currentUser, patch);
       updateProfileUI();
-      if (fb?.auth.currentUser) await fb.mod.update(fb.mod.ref(fb.db, `users/${fb.auth.currentUser.uid}`), patch).catch(() => {});
+      if (fb?.auth.currentUser) {
+        const uid = fb.auth.currentUser.uid;
+        await fb.mod.update(fb.mod.ref(fb.db, `users/${uid}`), patch).catch(() => {});
+        if (patch.name && fb.mod.updateProfile) {
+          await fb.mod.updateProfile(fb.auth.currentUser, { displayName: patch.name }).catch(() => {});
+        }
+      }
     }
 
     async function initFirebase() {
@@ -486,14 +493,34 @@
       authMod.onAuthStateChanged(auth, (user) => {
         if (!user) return;
         if (userUnsub) userUnsub();
-        userUnsub = dbMod.onValue(dbMod.ref(db, `users/${user.uid}`), (snap) => {
+        userUnsub = dbMod.onValue(dbMod.ref(db, `users/${user.uid}`), async (snap) => {
+          const exists = snap.exists();
           const p = safeObj(snap.val());
           const isAdminEmail = String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+          const fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "Player");
+          const fallbackId = user.uid ? user.uid.slice(0, 6) : "player";
+
+          if (!exists) {
+            await dbMod.set(dbMod.ref(db, `users/${user.uid}`), {
+              uid: user.uid,
+              email: user.email || "",
+              appId: isAdminEmail ? "admin" : fallbackId,
+              name: isAdminEmail ? "Admin" : fallbackName,
+              coins: 1000,
+              avatar: 0,
+              vip1Time: 0,
+              vip1DayUntil: 0,
+              lastSpinDay: "",
+              spinCount: 0,
+              createdAt: serverNow()
+            }).catch(() => {});
+          }
+
           currentUser = {
             uid: user.uid,
-            appId: isAdminEmail ? "admin" : (p.appId || "player"),
+            appId: isAdminEmail ? "admin" : (p.appId || fallbackId),
             email: user.email || "",
-            name: p.name || (isAdminEmail ? "Admin" : "Player"),
+            name: p.name || (isAdminEmail ? "Admin" : fallbackName),
             coins: Number(p.coins ?? 1000),
             avatar: Number(p.avatar ?? 0),
             vip1Time: Number(p.vip1Time || 0),
@@ -720,7 +747,6 @@
       const isLeader = getLeaderState(meta, uid);
       const beatsInMove = !isLeader ? getBeatingCards(hand, meta.highestCard) : [];
       const seatTung = Number(seat?.tung || 0);
-      // Guard: cannot fold if holding a beating card without tung (r1_4) or in r5
       if ((action === "fold" || action === "hide") && ((meta.phase === "r1_4" && !isLeader && seatTung === 0 && beatsInMove.length > 0) || (meta.phase === "r5" && !isLeader && beatsInMove.length > 0))) {
         toast("អ្នកមានបៀរធំជាង ត្រូវតែកាប់/ស៊ី ហាមផ្កាប់!", true);
         return;
@@ -926,8 +952,17 @@
       const a = t.dataset.action;
       if (a === "close-modal") closeModal(t.dataset.target);
       else if (a === "open-auth") openModal("modal-auth");
-      else if (a === "open-profile") openModal("modal-profile");
-      else if (a === "open-request") { renderMyRequests(); openModal("modal-request"); }
+      else if (a === "open-profile") {
+        document.getElementById("profile-edit-name").value = currentUser.name || "";
+        document.getElementById("profile-edit-handle").value = currentUser.appId || "";
+        openModal("modal-profile");
+      } else if (a === "save-profile") {
+        const nextName = document.getElementById("profile-edit-name").value.trim() || "Player";
+        const nextHandle = document.getElementById("profile-edit-handle").value.trim() || currentUser.appId || "player";
+        await persistUserPatch({ name: nextName, appId: nextHandle });
+        toast("បានរក្សាទុកឈ្មោះ!");
+        closeModal("modal-profile");
+      } else if (a === "open-request") { renderMyRequests(); openModal("modal-request"); }
       else if (a === "open-admin") { renderAdminRequests(); renderAdminUsers(); openModal("modal-admin"); }
       else if (a === "open-ledger") { renderLedger(); openModal("modal-ledger"); }
       else if (a === "stop-auto-play") {
@@ -1041,11 +1076,17 @@
             const cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, email, pw);
             const uid = cred.user.uid;
             const isAdminEmail = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+            const cleanName = displayName || email.split("@")[0] || "Player";
+            const cleanHandle = isAdminEmail ? "admin" : (handle || "p_" + uid.slice(0, 6));
+
+            if (fb.mod.updateProfile) {
+              await fb.mod.updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+            }
             await fb.mod.set(fb.mod.ref(fb.db, `users/${uid}`), {
               uid,
               email,
-              appId: isAdminEmail ? "admin" : (handle || "p_" + uid.slice(0, 6)),
-              name: displayName || email.split("@")[0] || "Player",
+              appId: cleanHandle,
+              name: cleanName,
               coins: 1000,
               avatar: Math.floor(Math.random() * 6),
               vip1Time: 0,
