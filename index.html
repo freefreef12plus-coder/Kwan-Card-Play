@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kwan Card Play v2.2 — បៀរកាតេ (Catte)</title>
+  <title>Kwan Card Play v2.3 — បៀរកាតេ (Catte)</title>
   <style>
     :root {
       --bg-deep: #072a1f;
@@ -143,7 +143,7 @@
       </div>
 
       <div class="currency-bar">
-        <div class="pill-currency"><span style="color:#facc15;">●</span><span id="lobby-coins">5,200</span></div>
+        <div class="pill-currency"><span style="color:#facc15;">●</span><span id="lobby-coins">1,000</span></div>
         <div class="pill-currency" style="border-color:rgba(244,114,182,0.6);" title="VIP 1-Time Cards"><span>🎟️</span><span id="lobby-vip-1time">0</span></div>
         <div class="pill-currency" style="border-color:rgba(192,132,252,0.6);" title="VIP 1-Day Pass"><span>👑</span><span id="lobby-vip-1day">0</span></div>
         <button class="btn btn-dark hidden" id="btn-open-admin" data-action="open-admin">🛡️ Admin <span class="req-alert-badge hidden" id="admin-req-badge">0</span></button>
@@ -245,7 +245,7 @@
     </footer>
   </section>
 
-  <!-- MODAL: LEDGER (កាក់សមាជិកទាំងអស់ រួមទាំងអ្នកចាកចេញ) -->
+  <!-- MODAL: LEDGER -->
   <div id="modal-ledger" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -262,7 +262,7 @@
   <!-- MODAL: AUTH -->
   <div id="modal-auth" class="modal-backdrop open">
     <div class="modal-card">
-      <div class="modal-header"><h3 class="modal-title">KWAN CARD PLAY v2.2</h3><button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button></div>
+      <div class="modal-header"><h3 class="modal-title">KWAN CARD PLAY v2.3</h3><button class="btn-close" data-action="close-modal" data-target="modal-auth">✕</button></div>
       <div class="tab-row">
         <button class="tab-btn active" id="auth-tab-login" data-action="auth-mode" data-mode="login">Login</button>
         <button class="tab-btn" id="auth-tab-signup" data-action="auth-mode" data-mode="signup">Sign Up</button>
@@ -429,11 +429,11 @@
 
     let fb = null, serverTimeOffset = 0;
     const serverNow = () => Date.now() + serverTimeOffset;
-    let currentUser = { uid: "guest", appId: "offline", email: "", name: "Guest", coins: 5200, avatar: 0, vip1Time: 0, vip1DayUntil: 0, lastSpinDay: "", spinCount: 0, isAdmin: false };
+    let currentUser = { uid: "guest", appId: "offline", email: "", name: "Guest", coins: 1000, avatar: 0, vip1Time: 0, vip1DayUntil: 0, lastSpinDay: "", spinCount: 0, isAdmin: false };
     let mode = "offline", activeStake = 100, isVipView = false, activeRoomId = null;
-    let roomData = null, myHand = [], selectedCard = null, r5ShowCard = null, actionBusy = false, isAdvancing = false;
+    let roomData = null, myHand = [], selectedCard = null, actionBusy = false, isAdvancing = false;
     let roomUnsub = null, handUnsub = null, userUnsub = null, roomListUnsub = null, reqUnsub = null, usersUnsub = null;
-    let roomListData = {}, allRequests = {}, allUsers = {}, hostBotHands = {}, watchdogTimer = null, offlineTimer = null, authMode = "login";
+    let roomListData = {}, allRequests = {}, allUsers = {}, hostBotHands = {}, watchdogTimer = null, authMode = "login";
 
     const toast = (msg, isErr = false) => {
       const el = document.createElement("div");
@@ -486,7 +486,6 @@
       authMod.onAuthStateChanged(auth, (user) => {
         if (!user) return;
         if (userUnsub) userUnsub();
-        // LIVE REALTIME LISTENER FOR COINS & VIP CARDS
         userUnsub = dbMod.onValue(dbMod.ref(db, `users/${user.uid}`), (snap) => {
           const p = safeObj(snap.val());
           const isAdminEmail = String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -495,7 +494,7 @@
             appId: isAdminEmail ? "admin" : (p.appId || "player"),
             email: user.email || "",
             name: p.name || (isAdminEmail ? "Admin" : "Player"),
-            coins: Number(p.coins ?? 5200),
+            coins: Number(p.coins ?? 1000),
             avatar: Number(p.avatar ?? 0),
             vip1Time: Number(p.vip1Time || 0),
             vip1DayUntil: Number(p.vip1DayUntil || 0),
@@ -628,7 +627,6 @@
 
       await fb.mod.set(fb.mod.ref(fb.db, `roomAccess/${rid}/${uid}`), { ok: true });
       await fb.mod.update(fb.mod.ref(fb.db), {
-        // Late joiner waits until next game (no money deducted)
         [`rooms/${rid}/seats/${uid}`]: {
           uid, seat: seatIdx, name: currentUser.name, avatar: currentUser.avatar,
           coins: currentUser.coins, stack: initialStack, tung: 0,
@@ -678,7 +676,7 @@
       closeModal("modal-winner"); showScreen("screen-lobby");
     }
 
-    // ==================== GAME ENGINE + ONLINE BOT & AUTO-PLAY ====================
+    // ==================== GAME ENGINE ====================
     const getValidSeats = () => Object.values(safeObj(roomData?.seats)).filter((s) => s && s.uid && s.status !== "offline").sort((a, b) => Number(a.seat || 0) - Number(b.seat || 0));
     const rotateOrder = (uids, startUid) => { const i = uids.indexOf(startUid); return i <= 0 ? uids : [...uids.slice(i), ...uids.slice(0, i)]; };
     const getLeaderState = (meta, uid) => !(meta.highestUid && meta.highestCard && meta.highestCard !== "HIDDEN") && meta.turnUid === uid;
@@ -716,9 +714,17 @@
       if (!roomData || actionBusy) return;
       const meta = safeObj(roomData.meta), r = Number(meta.round || 0);
       const seat = roomData.seats?.[uid];
-      const isBot = Boolean(seat?.isBot || seat?.autoPlay);
       const hand = seat?.isBot ? (hostBotHands[uid] || []) : myHand;
       if (!hand.length) return;
+
+      const isLeader = getLeaderState(meta, uid);
+      const beatsInMove = !isLeader ? getBeatingCards(hand, meta.highestCard) : [];
+      const seatTung = Number(seat?.tung || 0);
+      // Guard: cannot fold if holding a beating card without tung (r1_4) or in r5
+      if ((action === "fold" || action === "hide") && ((meta.phase === "r1_4" && !isLeader && seatTung === 0 && beatsInMove.length > 0) || (meta.phase === "r5" && !isLeader && beatsInMove.length > 0))) {
+        toast("អ្នកមានបៀរធំជាង ត្រូវតែកាប់/ស៊ី ហាមផ្កាប់!", true);
+        return;
+      }
 
       const remaining = [...hand];
       const idx = remaining.indexOf(action === "hide" && hiddenCode ? hiddenCode : cardCode);
@@ -750,6 +756,7 @@
           if (!seat?.isBot) patch[`roomHands/${activeRoomId}/${uid}/cards`] = remaining;
           await fb.mod.update(fb.mod.ref(fb.db), patch);
           if (seat?.isBot) hostBotHands[uid] = remaining;
+          if (!seat?.isBot) selectedCard = null;
           if (!nextUid) setTimeout(() => advanceAfterRound(r, meta.dealId), 700);
         } finally { actionBusy = false; }
       }
@@ -766,22 +773,23 @@
           const w = meta.highestUid || Object.keys(seats)[0];
           const active = Object.values(seats).filter((s) => s.status === "active").map((s) => s.uid);
           const nextOrder = rotateOrder(active, w);
-          await fb.mod.update(fb.mod.ref(fb.db), {
+          const patch = {
             [`rooms/${activeRoomId}/meta/round`]: r + 1,
             [`rooms/${activeRoomId}/meta/phase`]: r + 1 === 5 ? "r5" : r + 1 === 6 ? "r6" : "r1_4",
             [`rooms/${activeRoomId}/meta/turnOrder`]: nextOrder,
             [`rooms/${activeRoomId}/meta/turnUid`]: nextOrder[0] || "",
             [`rooms/${activeRoomId}/meta/turnDeadline`]: serverNow() + 20000,
             [`rooms/${activeRoomId}/meta/highestUid`]: "", [`rooms/${activeRoomId}/meta/highestCard`]: "", [`rooms/${activeRoomId}/meta/tableCards`]: {}
-          });
+          };
+          if (w && seats[w]) patch[`rooms/${activeRoomId}/seats/${w}/tung`] = Number(seats[w].tung || 0) + 1;
+          await fb.mod.update(fb.mod.ref(fb.db), patch);
         } else {
           const winnerUid = meta.highestUid;
-          const stake = Number(meta.stake || 50), isVip = Boolean(meta.isVip);
+          const stake = Number(meta.stake || 50);
           const patch = { [`rooms/${activeRoomId}/meta/phase`]: "ended", [`rooms/${activeRoomId}/meta/settlement`]: { winnerUid, deltas: {} } };
           let pot = 0;
           for (const s of Object.values(seats)) {
             if (!s || s.uid === winnerUid || s.status === "waiting_next") continue;
-            // Both active and mid-game forfeited players pay winner
             pot += stake;
             const nextStack = Math.max(0, Number(s.stack || 0) - stake);
             patch[`rooms/${activeRoomId}/seats/${s.uid}/stack`] = nextStack;
@@ -797,7 +805,6 @@
       } finally { isAdvancing = false; }
     }
 
-    // FIX: HOST NOW RUNS AI BOTS & AUTO-PLAY TIMEOUTS IN ONLINE ROOMS
     let botBusy = false;
     async function onlineWatchdogTick() {
       if (mode !== "online" || !roomData || !fb?.auth.currentUser || botBusy) return;
@@ -809,14 +816,12 @@
       const seat = roomData.seats?.[turnUid];
       if (!seat) return;
 
-      // Turn on Auto-Play when timer expires
       if (turnUid === myUid && !seat.autoPlay && serverNow() > Number(meta.turnDeadline || 0)) {
         await fb.mod.update(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${myUid}`), { autoPlay: true });
         toast("អស់នាទី! AI កំពុងលេងជំនួសអ្នក...");
         return;
       }
 
-      // Execute move for Bot (by Host) or Auto-Play (by Owner)
       if ((seat.isBot && isHost) || (seat.autoPlay && turnUid === myUid)) {
         botBusy = true;
         try {
@@ -842,9 +847,12 @@
       document.getElementById("tb-stake-pill").textContent = "● " + fmtCoins(meta.stake || 50);
       document.getElementById("tb-round-pill").textContent = `ជុំ ${meta.round || 0}/6`;
 
-      // Show TABLE STACK in VIP room instead of outside coins!
       document.getElementById("me-mini-name").textContent = currentUser.name;
       document.getElementById("me-mini-coins").textContent = "● " + fmtCoins(meta.isVip ? (mySeat?.stack ?? meta.vipStack ?? 0) : currentUser.coins);
+      const myTung = Number(mySeat?.tung || 0);
+      const tungEl = document.getElementById("me-mini-tung");
+      tungEl.textContent = myTung > 0 ? `ទុង ${myTung}` : "0";
+      tungEl.className = myTung > 0 ? "badge-tung" : "badge-tung-zero";
       document.getElementById("btn-stop-auto").classList.toggle("hidden", !mySeat?.autoPlay);
 
       const validSeats = getValidSeats();
@@ -881,17 +889,24 @@
       const isMyTurn = meta.turnUid === myUid && mySeat?.status === "active" && ["r1_4","r5","r6"].includes(meta.phase);
       const isLeader = getLeaderState(meta, myUid);
       const beats = isMyTurn && !isLeader ? getBeatingCards(myHand, meta.highestCard) : [];
-      document.getElementById("turn-status-pill").textContent =
-        mySeat?.status === "waiting_next" ? "រង់ចាំក្តារនេះចប់សិន..." : isMyTurn ? "វេនអ្នក!" : "រង់ចាំវេន...";
+      const mustBeatNoTung = isMyTurn && meta.phase === "r1_4" && !isLeader && myTung === 0 && beats.length > 0;
+      const mustKup = isMyTurn && meta.phase === "r5" && !isLeader && beats.length > 0;
 
-      document.getElementById("hand-cards-area").innerHTML = myHand.map((code) =>
-        `<div class="card-wrap ${selectedCard === code ? "selected" : ""} ${beats.includes(code) && isMyTurn && !isLeader ? "can-beat" : ""}" data-action="pick-card" data-code="${code}">${cardSVG(code)}</div>`
-      ).join("");
+      document.getElementById("turn-status-pill").textContent =
+        mySeat?.status === "waiting_next" ? "រង់ចាំក្តារនេះចប់សិន..." : isMyTurn ? (mustBeatNoTung || mustKup ? "វេនអ្នក! (ត្រូវតែកាប់/ស៊ី)" : "វេនអ្នក!") : "រង់ចាំវេន...";
+
+      document.getElementById("hand-cards-area").innerHTML = myHand.map((code) => {
+        const isBeat = beats.includes(code);
+        const dim = (mustBeatNoTung || mustKup) && !isBeat;
+        return `<div class="card-wrap ${selectedCard === code ? "selected" : ""} ${isBeat && isMyTurn && !isLeader ? "can-beat" : ""} ${dim ? "dimmed" : ""}" data-action="pick-card" data-code="${code}">${cardSVG(code)}</div>`;
+      }).join("");
 
       const actBar = document.getElementById("action-bar");
       if (!isMyTurn || !myHand.length) actBar.innerHTML = "";
       else if (meta.phase === "r6") actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-reveal">បើកសន្លឹកទី ៦</button>`;
       else if (isLeader) actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-lead" ${selectedCard ? "" : "disabled"}>ចេញផ្ងារ</button>`;
+      else if (mustKup) actBar.innerHTML = `<button class="btn btn-gold" data-action="play-kup" ${beats.includes(selectedCard) ? "" : "disabled"}>🔥 គប់! (${beats.length})</button>`;
+      else if (mustBeatNoTung) actBar.innerHTML = `<button class="btn btn-emerald" data-action="play-beat" ${beats.includes(selectedCard) ? "" : "disabled"}>កាប់/ស៊ី (${beats.length})</button>`;
       else actBar.innerHTML = `${beats.includes(selectedCard) ? `<button class="btn btn-emerald" data-action="play-beat">កាប់/ស៊ី</button>` : ""}<button class="btn btn-crimson" data-action="play-fold" ${selectedCard ? "" : "disabled"}>ផ្កាប់</button>`;
     }
 
@@ -960,19 +975,96 @@
       else if (a === "add-bot") {
         const seats = safeObj(roomData.seats), cnt = Object.keys(seats).length;
         const bid = "bot_" + Date.now();
-        await fb.mod.set(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${bid}`), { uid: bid, seat: cnt, name: "Bot " + cnt, avatar: cnt % 6, coins: 5000, stack: Number(roomData.meta?.vipStack || 1000), tung: 0, status: "active", isBot: true });
+        await fb.mod.set(fb.mod.ref(fb.db, `rooms/${activeRoomId}/seats/${bid}`), { uid: bid, seat: cnt, name: "Bot " + cnt, avatar: cnt % 6, coins: 1000, stack: Number(roomData.meta?.vipStack || 1000), tung: 0, status: "active", isBot: true });
         await fb.mod.set(fb.mod.ref(fb.db, `rooms/${activeRoomId}/ledger/${bid}`), { name: "Bot " + cnt, stack: Number(roomData.meta?.vipStack || 1000), status: "bot" });
       } else if (a === "start-match" || a === "play-again") { closeModal("modal-winner"); await dealNewMatch(); }
-      else if (a === "pick-card") { selectedCard = t.dataset.code; renderTable(); }
-      else if (a === "play-lead" && selectedCard) await executeMove(currentUser.uid, "lead", selectedCard);
+      else if (a === "pick-card") {
+        const code = t.dataset.code;
+        const meta = safeObj(roomData?.meta);
+        const mySeat = roomData?.seats?.[currentUser.uid];
+        const isMyTurn = meta.turnUid === currentUser.uid && mySeat?.status === "active";
+        const isLeader = getLeaderState(meta, currentUser.uid);
+        const beats = isMyTurn && !isLeader ? getBeatingCards(myHand, meta.highestCard) : [];
+        const mustBeat = isMyTurn && !isLeader && beats.length > 0 && (meta.phase === "r5" || (meta.phase === "r1_4" && Number(mySeat?.tung || 0) === 0));
+        if (mustBeat && !beats.includes(code)) {
+          selectedCard = beats[0];
+          toast("អ្នកមានបៀរធំជាង ត្រូវតែកាប់/ស៊ី!", true);
+        } else {
+          selectedCard = code;
+        }
+        renderTable();
+      } else if (a === "play-lead" && selectedCard) await executeMove(currentUser.uid, "lead", selectedCard);
       else if (a === "play-beat" && selectedCard) await executeMove(currentUser.uid, "beat", selectedCard);
-      else if (a === "play-fold" && selectedCard) await executeMove(currentUser.uid, "fold", selectedCard);
-      else if (a === "play-reveal" && myHand.length) await executeMove(currentUser.uid, "reveal", myHand[0]);
-      else if (a === "auth-mode") { authMode = t.dataset.mode; document.getElementById("auth-signup-fields").classList.toggle("hidden", authMode !== "signup"); }
-      else if (a === "auth-submit") {
-        const email = document.getElementById("auth-id-input").value.trim(), pw = document.getElementById("auth-pw-input").value;
-        if (authMode === "login") await fb.mod.signInWithEmailAndPassword(fb.auth, email, pw);
-        else await fb.mod.createUserWithEmailAndPassword(fb.auth, email, pw);
+      else if (a === "play-kup" && selectedCard) await executeMove(currentUser.uid, "kup", selectedCard);
+      else if (a === "play-fold" && selectedCard) {
+        const meta = safeObj(roomData?.meta);
+        const mySeat = roomData?.seats?.[currentUser.uid];
+        const beats = getBeatingCards(myHand, meta.highestCard);
+        if (beats.length > 0 && (meta.phase === "r5" || (meta.phase === "r1_4" && Number(mySeat?.tung || 0) === 0))) {
+          toast("មិនទាន់បានទុង! ត្រូវតែស៊ី/កាប់ ហាមផ្កាប់!", true);
+          return;
+        }
+        await executeMove(currentUser.uid, "fold", selectedCard);
+      } else if (a === "play-reveal" && myHand.length) await executeMove(currentUser.uid, "reveal", myHand[0]);
+      else if (a === "auth-mode") {
+        authMode = t.dataset.mode;
+        const isSignup = authMode === "signup";
+        document.getElementById("auth-tab-login").classList.toggle("active", !isSignup);
+        document.getElementById("auth-tab-signup").classList.toggle("active", isSignup);
+        document.getElementById("auth-signup-fields").classList.toggle("hidden", !isSignup);
+        document.getElementById("auth-error").classList.add("hidden");
+        const submitBtn = document.querySelector('[data-action="auth-submit"]');
+        if (submitBtn) submitBtn.textContent = isSignup ? "បង្កើតគណនី (ទទួល 1,000 កាក់)" : "ចូលគណនី";
+      } else if (a === "auth-submit") {
+        const errEl = document.getElementById("auth-error");
+        errEl.classList.add("hidden");
+        const email = document.getElementById("auth-id-input").value.trim();
+        const pw = document.getElementById("auth-pw-input").value;
+        const handle = document.getElementById("auth-handle-input").value.trim();
+        const displayName = document.getElementById("auth-name-input").value.trim();
+
+        if (!email || !pw) {
+          errEl.textContent = "សូមបញ្ចូល Email និង Password!";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (pw.length < 6) {
+          errEl.textContent = "Password ត្រូវមានយ៉ាងតិច 6 តួ!";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        try {
+          if (authMode === "login") {
+            await fb.mod.signInWithEmailAndPassword(fb.auth, email, pw);
+          } else {
+            const cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, email, pw);
+            const uid = cred.user.uid;
+            const isAdminEmail = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+            await fb.mod.set(fb.mod.ref(fb.db, `users/${uid}`), {
+              uid,
+              email,
+              appId: isAdminEmail ? "admin" : (handle || "p_" + uid.slice(0, 6)),
+              name: displayName || email.split("@")[0] || "Player",
+              coins: 1000,
+              avatar: Math.floor(Math.random() * 6),
+              vip1Time: 0,
+              vip1DayUntil: 0,
+              lastSpinDay: "",
+              spinCount: 0,
+              createdAt: serverNow()
+            });
+            toast("បង្កើតគណនីជោគជ័យ! ទទួលបាន 1,000 កាក់");
+          }
+          closeModal("modal-auth");
+        } catch (err) {
+          let msg = err.message || "មានបញ្ហាក្នុងការភ្ជាប់!";
+          if (err.code === "auth/email-already-in-use") msg = "Email នេះមានអ្នកប្រើរួចហើយ!";
+          else if (err.code === "auth/invalid-email") msg = "ទម្រង់ Email មិនត្រឹមត្រូវ!";
+          else if (err.code === "auth/invalid-credential") msg = "Email ឬ Password មិនត្រឹមត្រូវ!";
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
+        }
       } else if (a === "sign-out") { await fb.mod.signOut(fb.auth); closeModal("modal-settings"); openModal("modal-auth"); }
       else if (a === "open-settings") openModal("modal-settings");
       else if (a === "open-spin") openModal("modal-spin");
